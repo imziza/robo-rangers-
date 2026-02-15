@@ -11,20 +11,10 @@ const FALLBACK_MODEL = 'nvidia/nemotron-nano-12b-v2-vl:free';
 const MAX_RETRIES = 3;
 const INITIAL_BACKOFF = 1000;
 
+import { AIReport } from './types';
+
 // --- INTERFACES ---
-export interface AIReport {
-    title: string;
-    classification: string;
-    visualDescription: string;
-    materialAnalysis: string;
-    structuralInterpretation: string;
-    symbolism: string;
-    culturalContext: string;
-    geographicSignificance: string;
-    originHypothesis: string;
-    comparativeAnalysis: string;
-    confidenceScore: number;
-}
+export type { AIReport, ScholarlyPerspective } from './types';
 
 export interface AnalysisInput {
     images: string[];
@@ -118,7 +108,13 @@ The report MUST include:
   "geographicSignificance": "Where it might have been found",
   "originHypothesis": "Theory of how it arrived here",
   "comparativeAnalysis": "Similar known artifacts",
-  "confidenceScore": 0.0-1.0
+  "confidenceScore": 0.0-1.0,
+  "perspectives": [
+    { "scholarName": "Dr. Aris Thorne", "role": "The Materialist", "hypothesis": "Focus on physical composition and degradation." },
+    { "scholarName": "Prof. Elara Vance", "role": "The Culturalist", "hypothesis": "Focus on societal meaning and usage." },
+    { "scholarName": "Researcher Kaelen", "role": "The Skeptic", "hypothesis": "Alternative, more grounded interpretation." }
+  ],
+  "spectrographicData": [10 numeric values representing signature intensity across spectrum]
 }`;
 
 export async function analyzeArtifact(input: AnalysisInput): Promise<AIReport> {
@@ -192,7 +188,9 @@ async function executeAnalysis(prompt: string, images: string[], useFallback = f
             geographicSignificance: rawReport.geographicSignificance || 'Regional data pending.',
             originHypothesis: rawReport.originHypothesis || 'Hypothesis formation incomplete.',
             comparativeAnalysis: rawReport.comparativeAnalysis || 'No direct parallels found.',
-            confidenceScore: computeConfidence(rawReport)
+            confidenceScore: computeConfidence(rawReport),
+            perspectives: rawReport.perspectives || [],
+            spectrographicData: rawReport.spectrographicData || Array(10).fill(0).map(() => Math.random() * 100)
         };
 
         return report;

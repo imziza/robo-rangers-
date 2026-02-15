@@ -49,7 +49,7 @@ export function LivingLightBackground() {
     });
 
     return (
-        <div className="fixed inset-0 z-[-1] bg-[#050505] overflow-hidden pointer-events-none">
+        <div className="fixed inset-0 z-[-1] bg-[var(--bg-main)] overflow-hidden pointer-events-none">
             {/* Base Atmosphere */}
             <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,rgba(201,162,39,0.03)_0%,transparent_70%)]" />
 

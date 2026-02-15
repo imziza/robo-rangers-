@@ -20,9 +20,29 @@ export default function AnalysisPage() {
     const [isAnalyzing, setIsAnalyzing] = useState(false);
     const [analysisProgress, setAnalysisProgress] = useState(0);
     const [currentPhase, setCurrentPhase] = useState(0);
+    const [intelligenceStream, setIntelligenceStream] = useState<string[]>([]);
 
     useEffect(() => {
-        if (isAnalyzing) setCurrentPhase(Math.min(Math.floor((analysisProgress / 100) * SCAN_PHASES.length), SCAN_PHASES.length - 1));
+        if (isAnalyzing) {
+            setCurrentPhase(Math.min(Math.floor((analysisProgress / 100) * SCAN_PHASES.length), SCAN_PHASES.length - 1));
+
+            // Add new intelligence lines occasionally
+            if (analysisProgress % 15 < 2 && intelligenceStream.length < 10) {
+                const feeds = [
+                    "Banding detected in upper quartile...",
+                    "Cross-referencing Smithsonian Index...",
+                    "Carbon signature suggests mid-range antiquity...",
+                    "Geometric patterns matching known Sumerian styles...",
+                    "L-Band signal strength nominal...",
+                    "Material density: 2.7g/cm3",
+                    "Spectrographic peaks at 450nm and 720nm..."
+                ];
+                const feed = feeds[Math.floor(Math.random() * feeds.length)];
+                if (!intelligenceStream.includes(feed)) {
+                    setIntelligenceStream(prev => [...prev.slice(-4), feed]);
+                }
+            }
+        }
     }, [analysisProgress, isAnalyzing]);
 
     const handleImageUpload = (e: any) => {
@@ -173,16 +193,41 @@ export default function AnalysisPage() {
                                         <span>SIGNAL: SECURE</span>
                                         <span>{Math.round(analysisProgress)}% COMPLETE</span>
                                     </div>
+                                    <div className={styles.spectrographicDisplay}>
+                                        <div className={styles.spectroHeader}>SPECTROGRAPHIC SIGNATURE</div>
+                                        <div className={styles.spectroGrid}>
+                                            {Array(12).fill(0).map((_, i) => (
+                                                <motion.div
+                                                    key={i}
+                                                    className={styles.spectroBar}
+                                                    initial={{ height: 0 }}
+                                                    animate={{ height: `${20 + Math.random() * 80}%` }}
+                                                    transition={{ repeat: Infinity, duration: 0.5 + Math.random(), repeatType: 'reverse' }}
+                                                />
+                                            ))}
+                                        </div>
+                                    </div>
+
                                     <div className={styles.dataStream}>
-                                        {Array(5).fill(0).map((_, i) => (
+                                        {intelligenceStream.map((feed, i) => (
                                             <motion.div
                                                 key={i}
                                                 initial={{ opacity: 0, x: -10 }}
-                                                animate={{ opacity: [0, 1, 0], x: 0 }}
-                                                transition={{ duration: 2, repeat: Infinity, delay: i * 0.4 }}
+                                                animate={{ opacity: 1, x: 0 }}
                                                 className={styles.streamLine}
                                             >
-                                                {`> 0x${Math.random().toString(16).slice(2, 10).toUpperCase()} - EXTRACTING METADATA...`}
+                                                {`> ${feed}`}
+                                            </motion.div>
+                                        ))}
+                                        {Array(Math.max(0, 3 - intelligenceStream.length)).fill(0).map((_, i) => (
+                                            <motion.div
+                                                key={`mock-${i}`}
+                                                initial={{ opacity: 0 }}
+                                                animate={{ opacity: [0, 1, 0] }}
+                                                transition={{ duration: 2, repeat: Infinity }}
+                                                className={styles.streamLine}
+                                            >
+                                                {`> 0x${Math.random().toString(16).slice(2, 10).toUpperCase()} - ANALYZING...`}
                                             </motion.div>
                                         ))}
                                     </div>

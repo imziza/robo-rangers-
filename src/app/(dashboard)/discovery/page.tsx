@@ -233,11 +233,11 @@ export default function DiscoveryPage() {
             {showModal && selectedArtifact && (
                 <div style={{
                     position: 'fixed', inset: 0, zIndex: 100, display: 'flex', alignItems: 'center', justifyContent: 'center',
-                    background: 'rgba(0,0,0,0.9)', backdropFilter: 'blur(10px)'
+                    background: 'var(--bg-overlay)', backdropFilter: 'blur(10px)'
                 }}>
                     <div style={{
-                        maxWidth: '800px', width: '90%', background: '#0F0F0F', border: '1px solid var(--gold-primary)',
-                        padding: '40px', borderRadius: '4px', position: 'relative', boxShadow: '0 0 100px rgba(201, 162, 39, 0.2)'
+                        maxWidth: '800px', width: '90%', background: 'var(--bg-card)', border: '1px solid var(--gold-primary)',
+                        padding: '40px', borderRadius: '4px', position: 'relative', boxShadow: 'var(--shadow-elevated)'
                     }}>
                         <button
                             onClick={() => setShowModal(false)}
@@ -272,7 +272,7 @@ export default function DiscoveryPage() {
                                 {selectedArtifact.imageUrl && (
                                     <img
                                         src={selectedArtifact.imageUrl}
-                                        style={{ width: '100%', border: '1px solid rgba(255,255,255,0.1)', background: '#000' }}
+                                        style={{ width: '100%', border: '1px solid var(--border-color)', background: 'var(--bg-darker)' }}
                                         alt="Deep Scan"
                                     />
                                 )}

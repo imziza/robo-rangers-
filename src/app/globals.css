@@ -11,6 +11,13 @@
   --gold-muted: rgba(201, 162, 39, 0.2);
   --gold-glow: rgba(201, 162, 39, 0.4);
 
+  /* Era Colors */
+  --era-bronze: #CD7F32;
+  --era-iron: #A19D94;
+  --era-antiquity: #C9A227;
+  --era-medieval: #8B0000;
+  --era-renaissance: #4169E1;
+
   /* Semantic Status Colors */
   --status-stable: #22C55E;
   --status-stable-bg: rgba(34, 197, 94, 0.15);

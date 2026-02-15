@@ -6,23 +6,8 @@ import { motion, AnimatePresence, Variants } from 'framer-motion';
 import { FileText, Search, Share2, Printer, Compass, Shield, MapPin, Clock, Globe, ArrowLeft, Maximize2 } from 'lucide-react';
 import { createSupabaseBrowserClient } from '@/lib/supabase';
 import { Button } from '@/components/ui/Button';
+import { AIReport } from '@/lib/types';
 import styles from './page.module.css';
-
-interface AIReport {
-    title: string;
-    classification: string;
-    visualDescription: string;
-    materialAnalysis: string;
-    structuralInterpretation: string;
-    symbolism: string;
-    culturalContext: string;
-    geographicSignificance: string;
-    originHypothesis: string;
-    comparativeAnalysis: string;
-    confidenceScore: number;
-    image_url?: string;
-    image_urls?: string[]; // Added supporting plural
-}
 
 interface Artifact {
     id: string;
@@ -314,6 +299,23 @@ export default function ReportPage() {
                             {report.originHypothesis}
                         </div>
                     </section>
+
+                    {report.perspectives && report.perspectives.length > 0 && (
+                        <section className={styles.section}>
+                            <h2 className={styles.sectionHeading}>SCHOLARLY HYPOTHESES (PEER REVIEW)</h2>
+                            <div className={styles.perspectivesGrid}>
+                                {report.perspectives.map((p, i) => (
+                                    <div key={i} className={styles.perspectiveCard}>
+                                        <div className={styles.perspectiveHeader}>
+                                            <span className={styles.scholarName}>{p.scholarName}</span>
+                                            <span className={styles.scholarRole}>{p.role}</span>
+                                        </div>
+                                        <p className={styles.scholarHypothesis}>{p.hypothesis}</p>
+                                    </div>
+                                ))}
+                            </div>
+                        </section>
+                    )}
 
                     <section className={styles.section}>
                         <h2 className={styles.sectionHeading}>SCHOLARLY COMPARISONS</h2>

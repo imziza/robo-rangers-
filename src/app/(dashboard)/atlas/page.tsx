@@ -50,11 +50,11 @@ interface AtlasEntity {
 }
 
 const ERAS = [
-    { name: 'Bronze Age', start: -3300, end: -1200, color: '#CD7F32' },
-    { name: 'Iron Age', start: -1200, end: -500, color: '#A19D94' },
-    { name: 'Antiquity', start: -500, end: 476, color: '#C9A227' },
-    { name: 'Middle Ages', start: 476, end: 1453, color: '#8B0000' },
-    { name: 'Renaissance', start: 1453, end: 1600, color: '#4169E1' }
+    { name: 'Bronze Age', start: -3300, end: -1200, color: 'var(--era-bronze)' },
+    { name: 'Iron Age', start: -1200, end: -500, color: 'var(--era-iron)' },
+    { name: 'Antiquity', start: -500, end: 476, color: 'var(--era-antiquity)' },
+    { name: 'Middle Ages', start: 476, end: 1453, color: 'var(--era-medieval)' },
+    { name: 'Renaissance', start: 1453, end: 1600, color: 'var(--era-renaissance)' }
 ];
 
 export default function AtlasPage() {
@@ -195,7 +195,7 @@ export default function AtlasPage() {
                 const el = document.createElement('div');
                 el.className = styles.markerBeacon;
                 el.innerHTML = `
-                    <div class="${styles.beaconCore}" style="background-color: #fff; box-shadow: 0 0 10px #fff;"></div>
+                    <div class="${styles.beaconCore}" style="background-color: var(--text-primary); box-shadow: 0 0 10px var(--text-primary);"></div>
                 `;
 
                 el.addEventListener('click', () => {

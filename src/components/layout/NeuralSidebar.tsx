@@ -7,12 +7,13 @@ import { motion, useMotionValue, useSpring, useTransform, AnimatePresence } from
 import { createSupabaseBrowserClient } from '@/lib/supabase';
 import {
     Database, Map as MapIcon, Microscope, Compass, Archive,
-    Users, MessageSquare, Plus, LogOut, Sparkles
+    Users, MessageSquare, Plus, LogOut, Sparkles, Brain
 } from 'lucide-react';
 import styles from './NeuralSidebar.module.css';
 
 // --- Configuration ---
 const NAV_ITEMS = [
+    { id: 'intelligence', href: '/intelligence-hub', label: 'Intelligence', icon: Brain },
     { id: 'vault', href: '/vault', label: 'Vault', icon: Database },
     { id: 'atlas', href: '/atlas', label: 'Arch-Atlas', icon: MapIcon },
     { id: 'analysis', href: '/analysis', label: 'Analysis', icon: Microscope },
