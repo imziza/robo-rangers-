@@ -652,3 +652,51 @@
         display: none;
     }
 }
+
+.perspectivesGrid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: var(--space-6);
+    margin-top: var(--space-6);
+}
+
+.perspectiveCard {
+    background: var(--bg-darker);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-lg);
+    padding: var(--space-6);
+    transition: all 0.3s ease;
+}
+
+.perspectiveCard:hover {
+    border-color: var(--gold-muted);
+    transform: translateY(-2px);
+}
+
+.perspectiveHeader {
+    display: flex;
+    flex-direction: column;
+    margin-bottom: var(--space-4);
+}
+
+.scholarName {
+    font-family: var(--font-heading);
+    font-size: 14px;
+    color: var(--gold-primary);
+    letter-spacing: 1px;
+}
+
+.scholarRole {
+    font-size: 10px;
+    text-transform: uppercase;
+    color: var(--text-tertiary);
+    letter-spacing: 2px;
+    font-weight: 700;
+}
+
+.scholarHypothesis {
+    font-size: 13px;
+    line-height: 1.6;
+    color: var(--text-secondary);
+    font-style: italic;
+}

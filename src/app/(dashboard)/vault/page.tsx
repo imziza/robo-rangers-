@@ -7,6 +7,7 @@ import { createSupabaseBrowserClient } from '@/lib/supabase';
 import { ArtifactCard } from '@/components/ui/Card';
 import { Panel } from '@/components/ui/Panel';
 import { Button } from '@/components/ui/Button';
+import { Dossier } from '@/components/ui/Dossier';
 import { Shield, Sparkles, Database, History, Zap, Filter, ChevronRight, Plus } from 'lucide-react';
 import styles from './page.module.css';
 
@@ -51,6 +52,7 @@ export default function VaultPage() {
     const [selectedMaterial, setSelectedMaterial] = useState('All');
     const [selectedStatus, setSelectedStatus] = useState('All Specimens');
     const [selectedArtifact, setSelectedArtifact] = useState<Artifact | null>(null);
+    const [isDossierOpen, setIsDossierOpen] = useState(false);
     const [isLoading, setIsLoading] = useState(true);
 
     useEffect(() => {
@@ -208,12 +210,11 @@ export default function VaultPage() {
                     <Button
                         variant="primary"
                         disabled={!selectedArtifact}
-                        onClick={() => selectedArtifact && router.push(`/report/${selectedArtifact.id}`)}
-                        onMouseEnter={() => selectedArtifact && router.prefetch(`/report/${selectedArtifact.id}`)}
+                        onClick={() => setIsDossierOpen(true)}
                         rightIcon={<ChevronRight size={16} />}
                         className={styles.viewDossierBtn}
                     >
-                        View Dossier
+                        Inspect Specimen
                     </Button>
                 </Panel>
 
@@ -235,7 +236,10 @@ export default function VaultPage() {
                                     variants={itemVariants}
                                     layout
                                     className={`${styles.artifactItem} ${selectedArtifact?.id === artifact.id ? styles.selected : ''}`}
-                                    onClick={() => setSelectedArtifact(artifact)}
+                                    onClick={() => {
+                                        setSelectedArtifact(artifact);
+                                        setIsDossierOpen(true);
+                                    }}
                                     whileHover={{ y: -4 }}
                                 >
                                     <ArtifactCard
@@ -263,6 +267,12 @@ export default function VaultPage() {
                     </AnimatePresence>
                 </motion.div>
             </main>
+
+            <Dossier
+                artifact={selectedArtifact}
+                isOpen={isDossierOpen}
+                onClose={() => setIsDossierOpen(false)}
+            />
         </div>
     );
 }

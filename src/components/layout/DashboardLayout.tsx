@@ -25,6 +25,7 @@ import {
     LogOut as LucideLogOut
 } from 'lucide-react';
 import { NeuralSidebar } from './NeuralSidebar';
+import { MissionStart } from './MissionStart';
 import { CommandPalette } from '@/components/ui/CommandPalette';
 import styles from './DashboardLayout.module.css';
 
@@ -81,6 +82,7 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
     return (
         <div className={styles.container}>
             <CommandPalette />
+            <MissionStart />
             {/* Sidebar */}
             {/* Neural Ribbon Sidebar */}
             <NeuralSidebar />

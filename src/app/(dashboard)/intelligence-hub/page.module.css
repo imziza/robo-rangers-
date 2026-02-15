@@ -1,0 +1,250 @@
+.container {
+    padding: var(--space-8);
+    max-width: 1400px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-10);
+}
+
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    border-bottom: 1px solid var(--border-color);
+    padding-bottom: var(--space-6);
+}
+
+.titleWrapper {
+    display: flex;
+    align-items: center;
+    gap: var(--space-6);
+}
+
+.headerIcon {
+    color: var(--gold-primary);
+}
+
+.title {
+    font-size: var(--text-4xl);
+    margin: 0;
+}
+
+.subtitle {
+    font-size: 10px;
+    letter-spacing: 4px;
+    color: var(--text-tertiary);
+}
+
+.systemStatus {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--status-stable);
+    letter-spacing: 1px;
+}
+
+.pulse {
+    width: 6px;
+    height: 6px;
+    background: var(--status-stable);
+    border-radius: 50%;
+    box-shadow: 0 0 10px var(--status-stable);
+    animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+    0% { opacity: 0.4; transform: scale(1); }
+    50% { opacity: 1; transform: scale(1.2); }
+    100% { opacity: 0.4; transform: scale(1); }
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--space-6);
+}
+
+.span2 {
+    grid-column: span 2;
+}
+
+.span3 {
+    grid-column: span 3;
+}
+
+.sectionHeader {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    color: var(--gold-primary);
+    margin-bottom: var(--space-6);
+}
+
+.sectionIcon {
+    width: 18px;
+    height: 18px;
+}
+
+.sectionHeader h3 {
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    margin: 0;
+}
+
+/* Forecast Styles */
+.forecastGrid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-8);
+}
+
+.forecastItem {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+}
+
+.forecastHeader {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.regionName {
+    font-family: var(--font-heading);
+    font-size: 16px;
+}
+
+.trendTag {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 10px;
+    padding: 2px 8px;
+    border-radius: var(--radius-full);
+    font-weight: 600;
+}
+
+.trendTag.up { background: var(--status-stable-bg); color: var(--status-stable); }
+.trendTag.stable { background: var(--status-pending-bg); color: var(--status-pending); }
+.trendTag.down { background: var(--status-critical-bg); color: var(--status-critical); }
+
+.probabilityBar {
+    height: 4px;
+    background: var(--bg-input);
+    border-radius: 2px;
+    overflow: hidden;
+}
+
+.probabilityFill {
+    height: 100%;
+    background: var(--gold-primary);
+    box-shadow: 0 0 10px var(--gold-glow);
+}
+
+.probabilityText {
+    font-size: 10px;
+    color: var(--text-tertiary);
+}
+
+/* Integrity Score */
+.integrityScore {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-bottom: var(--space-6);
+}
+
+.scoreValue {
+    font-size: 48px;
+    font-weight: 700;
+    color: var(--text-primary);
+    line-height: 1;
+}
+
+.scoreLabel {
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: var(--gold-primary);
+}
+
+.integrityStats {
+    display: flex;
+    justify-content: space-between;
+    background: var(--bg-input);
+    padding: var(--space-4);
+    border-radius: var(--radius-md);
+}
+
+.integrityStat {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.statVal {
+    font-weight: 600;
+    font-size: 16px;
+}
+
+.statLabel {
+    font-size: 9px;
+    color: var(--text-tertiary);
+    text-transform: uppercase;
+}
+
+/* Activity Stream */
+.activityStream {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+}
+
+.activityItem {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-4);
+    padding: var(--space-4);
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-lg);
+    position: relative;
+}
+
+.activityDot {
+    width: 8px;
+    height: 8px;
+    background: var(--gold-primary);
+    border-radius: 50%;
+    margin-top: 6px;
+}
+
+.activityContent {
+    flex: 1;
+}
+
+.activityTime {
+    font-size: 10px;
+    color: var(--text-tertiary);
+}
+
+.activityText {
+    font-size: 13px;
+    color: var(--text-secondary);
+    margin: 4px 0 0;
+}
+
+.activityIcon {
+    color: var(--gold-primary);
+    opacity: 0.5;
+}
+
+/* Insights */
+.insightBox {
+    padding: var(--space-4);
+    border-left: 2px solid var(--gold-primary);
+}

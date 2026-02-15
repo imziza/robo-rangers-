@@ -407,6 +407,38 @@
     letter-spacing: 1px;
 }
 
+.spectrographicDisplay {
+    background: rgba(0, 0, 0, 0.4);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    padding: var(--space-4);
+    margin-bottom: var(--space-4);
+}
+
+.spectroHeader {
+    font-size: 8px;
+    font-family: monospace;
+    color: var(--gold-primary);
+    margin-bottom: var(--space-3);
+    letter-spacing: 2px;
+    text-align: center;
+    opacity: 0.8;
+}
+
+.spectroGrid {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    height: 40px;
+    gap: 2px;
+}
+
+.spectroBar {
+    flex: 1;
+    background: linear-gradient(to top, var(--gold-primary), transparent);
+    border-radius: 1px 1px 0 0;
+}
+
 .dataStream {
     background-color: var(--bg-darker);
     border: 1px solid var(--bg-elevated);

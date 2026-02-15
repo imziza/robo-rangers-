@@ -1,0 +1,239 @@
+.backdrop {
+    position: fixed;
+    inset: 0;
+    background: var(--bg-overlay);
+    backdrop-filter: blur(4px);
+    z-index: var(--z-modal);
+}
+
+.drawer {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: 450px;
+    background: var(--bg-main);
+    border-left: 1px solid var(--border-color);
+    box-shadow: -10px 0 50px rgba(0, 0, 0, 0.5);
+    z-index: calc(var(--z-modal) + 1);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+/* Texture Overlay */
+.drawer::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image: var(--texture-noise);
+    opacity: 0.05;
+    pointer-events: none;
+    z-index: 10;
+}
+
+.header {
+    padding: var(--space-6);
+    background: var(--bg-card);
+    border-bottom: 1px solid var(--border-color);
+    position: relative;
+    z-index: 2;
+}
+
+.headerTop {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: var(--space-2);
+}
+
+.idTag {
+    font-family: monospace;
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    color: var(--gold-primary);
+}
+
+.closeBtn {
+    background: none;
+    border: none;
+    color: var(--text-tertiary);
+    cursor: pointer;
+    padding: 4px;
+    transition: color 0.2s;
+}
+
+.closeBtn:hover {
+    color: var(--text-primary);
+}
+
+.title {
+    font-size: var(--text-2xl);
+    margin: 0;
+    line-height: 1.2;
+}
+
+.content {
+    flex: 1;
+    overflow-y: auto;
+    padding: var(--space-6);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-8);
+    position: relative;
+    z-index: 2;
+}
+
+.imageSection {
+    position: relative;
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    aspect-ratio: 16/10;
+    background: var(--bg-darker);
+    border: 1px solid var(--border-color);
+}
+
+.mainImage {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.imagePlaceholder {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-4);
+    color: var(--text-tertiary);
+    font-family: var(--font-heading);
+    font-size: 12px;
+}
+
+.integrityBadge {
+    position: absolute;
+    bottom: 12px;
+    left: 12px;
+    background: rgba(0, 0, 0, 0.7);
+    backdrop-filter: blur(8px);
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-family: monospace;
+    font-size: 10px;
+    color: var(--gold-primary);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    border: 1px solid rgba(201, 162, 39, 0.3);
+}
+
+.statsGrid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-4);
+}
+
+.statItem {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    padding: var(--space-3);
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+}
+
+.statIcon {
+    color: var(--gold-primary);
+}
+
+.statLabel {
+    display: block;
+    font-size: 10px;
+    text-transform: uppercase;
+    color: var(--text-tertiary);
+    letter-spacing: 0.1em;
+}
+
+.statValue {
+    font-weight: 500;
+    font-size: 13px;
+}
+
+.section {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+}
+
+.sectionHeader {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    color: var(--gold-primary);
+}
+
+.sectionHeader h3 {
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin: 0;
+}
+
+.description {
+    font-size: 14px;
+    line-height: 1.6;
+    color: var(--text-secondary);
+}
+
+.locationCard {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+}
+
+.coords {
+    display: flex;
+    justify-content: space-between;
+    font-family: monospace;
+    font-size: 12px;
+    color: var(--text-primary);
+}
+
+.footer {
+    padding: var(--space-6);
+    background: var(--bg-card);
+    border-top: 1px solid var(--border-color);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    position: relative;
+    z-index: 2;
+}
+
+.footerActions {
+    display: flex;
+    gap: var(--space-2);
+}
+
+.actionBtn {
+    flex: 1;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--bg-input);
+    border: 1px solid var(--border-color);
+    color: var(--text-secondary);
+    border-radius: var(--radius-md);
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.actionBtn:hover {
+    background: var(--bg-card-hover);
+    color: var(--text-primary);
+    border-color: var(--gold-muted);
+}

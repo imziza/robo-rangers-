@@ -34,7 +34,7 @@
 
 /* 3. METAL (Brushed) */
 .metal {
-    background: linear-gradient(180deg, #2A2A2D 0%, #202022 100%);
+    background: linear-gradient(180deg, var(--bg-card) 0%, var(--bg-main) 100%);
     position: relative;
 }
 
