@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { ThemeProvider } from "@/components/ThemeProvider";
+import { AnalysisProvider } from "@/lib/AnalysisContext";
 import { ToastProvider } from "@/components/ui/Toast";
 import { Atmosphere } from "@/components/ui/Atmosphere";
 import "./globals.css";
@@ -28,8 +29,10 @@ export default function RootLayout({
       <body style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
         <ThemeProvider>
           <ToastProvider>
-            <Atmosphere />
-            {children}
+            <AnalysisProvider>
+              <Atmosphere />
+              {children}
+            </AnalysisProvider>
           </ToastProvider>
         </ThemeProvider>
       </body>

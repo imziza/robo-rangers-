@@ -4,26 +4,19 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Camera, FileText, Upload, Microscope } from 'lucide-react';
 import { createSupabaseBrowserClient } from '@/lib/supabase';
+import { useAnalysis } from '@/lib/AnalysisContext';
 import { Button } from '@/components/ui/Button';
 import { Textarea } from '@/components/ui/Input';
 import styles from './page.module.css';
-
-const SCAN_PHASES = ['Initializing Sensors', 'Mapping Signature', 'Identifying Material', 'Cross-Referencing', 'Generating Hypothesis', 'Finalizing Report'];
 
 export default function AnalysisPage() {
     const router = useRouter();
     const searchParams = useSearchParams();
     const supabase = createSupabaseBrowserClient();
+    const { analysis, startAnalysis: executeAnalysis } = useAnalysis();
     const [images, setImages] = useState<any[]>([]);
     const [notes, setNotes] = useState('');
     const [location, setLocation] = useState<any>(null);
-    const [isAnalyzing, setIsAnalyzing] = useState(false);
-    const [analysisProgress, setAnalysisProgress] = useState(0);
-    const [currentPhase, setCurrentPhase] = useState(0);
-
-    useEffect(() => {
-        if (isAnalyzing) setCurrentPhase(Math.min(Math.floor((analysisProgress / 100) * SCAN_PHASES.length), SCAN_PHASES.length - 1));
-    }, [analysisProgress, isAnalyzing]);
 
     const handleImageUpload = (e: any) => {
         const files = Array.from(e.target.files || []);
@@ -55,26 +48,19 @@ export default function AnalysisPage() {
         }
     };
 
-    const startAnalysis = async () => {
+    const handleStartAnalysis = async () => {
         if (images.length === 0) return;
-        setIsAnalyzing(true); setAnalysisProgress(0);
-        const progressInterval = setInterval(() => setAnalysisProgress(prev => prev >= 98 ? prev : prev + Math.random() * 2), 1000);
         try {
             const { data: { user } } = await supabase.auth.getUser();
             const imageBase64s = await Promise.all(images.map(img => new Promise<string>((resolve, reject) => {
                 const reader = new FileReader(); reader.onload = () => resolve((reader.result as string).split(',')[1]); reader.onerror = reject; reader.readAsDataURL(img.file);
             })));
-            const response = await fetch('/api/analyze', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ images: imageBase64s, notes, location, userId: user?.id }) });
-            const result = await response.json();
-            if (response.ok) {
-                localStorage.setItem(`report_${result.artifactId}`, JSON.stringify(result.report));
-                const artifactData = { id: result.artifactId, title: result.report.title, classification: result.report.classification, material: result.report.materialAnalysis, era: result.report.culturalContext, status: 'stable', confidence_score: result.report.confidenceScore, image_url: result.report.image_url, created_at: new Date().toISOString() };
-                const catalog = JSON.parse(localStorage.getItem('vault_catalog') || '[]');
-                localStorage.setItem('vault_catalog', JSON.stringify([artifactData, ...catalog]));
-                clearInterval(progressInterval); setAnalysisProgress(100);
-                setTimeout(() => router.push(`/report/${result.artifactId}`), 1000);
-            } else throw new Error(result.details || result.error);
-        } catch (error: any) { alert(`Analysis Failed: ${error.message}`); setIsAnalyzing(false); clearInterval(progressInterval); }
+
+            executeAnalysis(imageBase64s, notes, location, user?.id || '00000000-0000-0000-0000-000000000000');
+            router.push('/vault');
+        } catch (error: any) {
+            alert(`Setup Failed: ${error.message}`);
+        }
     };
 
     return (
@@ -83,7 +69,7 @@ export default function AnalysisPage() {
             <div className={styles.content}>
                 <div className={styles.mainPanel}>
                     <AnimatePresence mode="wait">
-                        {!isAnalyzing ? (
+                        {!analysis.isAnalyzing ? (
                             <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, scale: 0.95 }} className={styles.inputStack}>
                                 <section className={styles.section}>
                                     <h2 className={styles.sectionTitle}>
@@ -141,7 +127,7 @@ export default function AnalysisPage() {
                                     variant="primary"
                                     fullWidth
                                     disabled={images.length === 0}
-                                    onClick={startAnalysis}
+                                    onClick={handleStartAnalysis}
                                     leftIcon={<Microscope size={18} />}
                                 >
                                     EXECUTE ANALYSIS
@@ -161,17 +147,17 @@ export default function AnalysisPage() {
                                         <span className={styles.terminalDot} />
                                         <span className={styles.terminalTitle}>ANALYSIS IN PROGRESS</span>
                                     </div>
-                                    <h3 className={styles.phaseLabel}>PHASE {currentPhase + 1}: {SCAN_PHASES[currentPhase]}</h3>
+                                    <h3 className={styles.phaseLabel}>{analysis.currentPhase.toUpperCase()}</h3>
                                     <div className={styles.progressBar}>
                                         <motion.div
                                             className={styles.progressFill}
                                             initial={{ width: 0 }}
-                                            animate={{ width: `${analysisProgress}%` }}
+                                            animate={{ width: `${analysis.progress}%` }}
                                         />
                                     </div>
                                     <div className={styles.progressStats}>
                                         <span>SIGNAL: SECURE</span>
-                                        <span>{Math.round(analysisProgress)}% COMPLETE</span>
+                                        <span>{Math.round(analysis.progress)}% COMPLETE</span>
                                     </div>
                                     <div className={styles.dataStream}>
                                         {Array(5).fill(0).map((_, i) => (

@@ -7,7 +7,7 @@ import { createSupabaseBrowserClient } from '@/lib/supabase';
 import { ArtifactCard } from '@/components/ui/Card';
 import { Panel } from '@/components/ui/Panel';
 import { Button } from '@/components/ui/Button';
-import { Shield, Sparkles, Database, History, Zap, Filter, ChevronRight, Plus } from 'lucide-react';
+import { Shield, Sparkles, Database, History, Zap, Filter, ChevronRight, Plus, Archive, Share, Trash2 } from 'lucide-react';
 import styles from './page.module.css';
 
 interface Artifact {
@@ -51,6 +51,7 @@ export default function VaultPage() {
     const [selectedMaterial, setSelectedMaterial] = useState('All');
     const [selectedStatus, setSelectedStatus] = useState('All Specimens');
     const [selectedArtifact, setSelectedArtifact] = useState<Artifact | null>(null);
+    const [selectedIds, setSelectedIds] = useState<string[]>([]);
     const [isLoading, setIsLoading] = useState(true);
 
     useEffect(() => {
@@ -88,6 +89,47 @@ export default function VaultPage() {
             console.error(err);
         } finally {
             setIsLoading(false);
+        }
+    };
+
+    const toggleSelect = (id: string) => {
+        setSelectedIds(prev =>
+            prev.includes(id) ? prev.filter(i => i !== id) : [...prev, id]
+        );
+    };
+
+    const handleBatchArchive = () => {
+        alert(`Archiving ${selectedIds.length} specimens...`);
+        setSelectedIds([]);
+    };
+
+    const handleBatchDelete = async () => {
+        if (!confirm(`Are you sure you want to delete ${selectedIds.length} specimens? This action is irreversible.`)) return;
+
+        try {
+            // Delete from Supabase
+            const { error } = await supabase
+                .from('artifacts')
+                .delete()
+                .in('id', selectedIds);
+
+            if (error) throw error;
+
+            // Update Local State
+            setArtifacts(prev => prev.filter(a => !selectedIds.includes(a.id)));
+
+            // Update Local Storage
+            const catalog = JSON.parse(localStorage.getItem('vault_catalog') || '[]');
+            const updatedCatalog = catalog.filter((a: any) => !selectedIds.includes(a.id));
+            localStorage.setItem('vault_catalog', JSON.stringify(updatedCatalog));
+
+            setSelectedIds([]);
+            if (selectedArtifact && selectedIds.includes(selectedArtifact.id)) {
+                setSelectedArtifact(null);
+            }
+        } catch (err) {
+            console.error('Batch delete failed:', err);
+            alert('Failed to delete some specimens. Please check your connection.');
         }
     };
 
@@ -247,6 +289,8 @@ export default function VaultPage() {
                                         era={artifact.era || undefined}
                                         status={artifact.status}
                                         digitized={Math.round((artifact.confidence_score || 0) * 100)}
+                                        selected={selectedIds.includes(artifact.id)}
+                                        onToggleSelect={() => toggleSelect(artifact.id)}
                                     />
                                 </motion.div>
                             ))
@@ -263,6 +307,57 @@ export default function VaultPage() {
                     </AnimatePresence>
                 </motion.div>
             </main>
+
+            {/* Batch Action Bar */}
+            <AnimatePresence>
+                {selectedIds.length > 0 && (
+                    <motion.div
+                        className={styles.batchBar}
+                        initial={{ y: 100, opacity: 0 }}
+                        animate={{ y: 0, opacity: 1 }}
+                        exit={{ y: 100, opacity: 0 }}
+                    >
+                        <div className={styles.batchInfo}>
+                            <span className={styles.batchCount}>{selectedIds.length}</span>
+                            <span className={styles.batchText}>Specimens Selected</span>
+                        </div>
+                        <div className={styles.batchActions}>
+                            <Button
+                                variant="outline"
+                                size="sm"
+                                leftIcon={<Archive size={14} />}
+                                onClick={handleBatchArchive}
+                            >
+                                Archive
+                            </Button>
+                            <Button
+                                variant="outline"
+                                size="sm"
+                                leftIcon={<Share size={14} />}
+                            >
+                                Export
+                            </Button>
+                            <Button
+                                variant="outline"
+                                size="sm"
+                                leftIcon={<Trash2 size={14} />}
+                                className={styles.deleteBtn}
+                                onClick={handleBatchDelete}
+                            >
+                                Delete
+                            </Button>
+                            <div className={styles.batchDivider} />
+                            <Button
+                                variant="primary"
+                                size="sm"
+                                onClick={() => setSelectedIds([])}
+                            >
+                                Cancel
+                            </Button>
+                        </div>
+                    </motion.div>
+                )}
+            </AnimatePresence>
         </div>
     );
 }

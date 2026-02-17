@@ -192,6 +192,13 @@
     }
 }
 
+.pinnedLogo {
+    color: var(--status-stable) !important;
+    filter: drop-shadow(0 0 15px var(--status-stable)) !important;
+    animation: none !important;
+    transform: scale(1.1);
+}
+
 /* Bottom Actions */
 .footer {
     margin-top: auto;

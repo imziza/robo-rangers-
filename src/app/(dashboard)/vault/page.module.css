@@ -334,3 +334,65 @@
         grid-template-columns: 1fr;
     }
 }
+
+.batchBar {
+    position: fixed;
+    bottom: var(--space-8);
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--bg-card);
+    border: 1px solid var(--gold-primary);
+    padding: var(--space-4) var(--space-8);
+    border-radius: var(--radius-full);
+    display: flex;
+    align-items: center;
+    gap: var(--space-8);
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+    z-index: 1000;
+}
+
+.batchInfo {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+}
+
+.batchCount {
+    background: var(--gold-primary);
+    color: black;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 800;
+}
+
+.batchText {
+    font-size: var(--text-sm);
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.batchActions {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+}
+
+.batchDivider {
+    width: 1px;
+    height: 24px;
+    background: var(--border-color);
+    margin: 0 var(--space-2);
+}
+
+.deleteBtn {
+    color: var(--status-critical) !important;
+}
+
+.deleteBtn:hover {
+    background: var(--status-critical-bg) !important;
+}

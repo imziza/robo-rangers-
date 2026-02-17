@@ -31,6 +31,7 @@ export function NeuralSidebar() {
     // --- State: Chrono-Stack (Recency) ---
     // Initialize with default order, but update as user clicks
     const [stackOrder, setStackOrder] = useState(NAV_ITEMS.map(i => i.id));
+    const [isPinned, setIsPinned] = useState(false);
 
     // --- State: Breathing Dock ---
     const [isIdle, setIsIdle] = useState(false);
@@ -41,6 +42,7 @@ export function NeuralSidebar() {
 
     // Handle interaction to update Chrono-Stack
     const handleInteraction = (id: string) => {
+        if (isPinned) return;
         setStackOrder(prev => {
             const newOrder = prev.filter(item => item !== id);
             return [id, ...newOrder]; // Move clicked to top
@@ -85,7 +87,17 @@ export function NeuralSidebar() {
                 <div className={styles.amoebaContainer}>
                     {/* Logo (Static Anchor) */}
                     <div className={styles.logo}>
-                        <Sparkles size={28} strokeWidth={1.5} />
+                        <div
+                            onClick={() => setIsPinned(!isPinned)}
+                            style={{ cursor: 'pointer' }}
+                            title={isPinned ? "Unpin Sidebar" : "Pin Sidebar"}
+                        >
+                            <Sparkles
+                                size={28}
+                                strokeWidth={1.5}
+                                className={isPinned ? styles.pinnedLogo : ''}
+                            />
+                        </div>
                     </div>
 
                     {/* Nav Items with Chrono-Stack & Gravity Logic */}

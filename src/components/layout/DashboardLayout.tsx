@@ -3,6 +3,7 @@
 import { ReactNode, useState, useEffect } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
+import { motion, AnimatePresence } from 'framer-motion';
 import { useTheme } from '@/components/ThemeProvider';
 import { Breadcrumbs } from '@/components/ui/Breadcrumbs';
 import { createSupabaseBrowserClient } from '@/lib/supabase';
@@ -26,6 +27,8 @@ import {
 } from 'lucide-react';
 import { NeuralSidebar } from './NeuralSidebar';
 import { CommandPalette } from '@/components/ui/CommandPalette';
+import { CoPilot } from '@/components/ui/CoPilot';
+import { useAnalysis } from '@/lib/AnalysisContext';
 import styles from './DashboardLayout.module.css';
 
 interface DashboardLayoutProps {
@@ -46,6 +49,7 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
     const pathname = usePathname();
     const router = useRouter();
     const { theme, toggleTheme } = useTheme();
+    const { analysis } = useAnalysis();
     const supabase = createSupabaseBrowserClient();
 
     const [searchQuery, setSearchQuery] = useState('');
@@ -80,6 +84,23 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
 
     return (
         <div className={styles.container}>
+            <AnimatePresence>
+                {analysis.isAnalyzing && (
+                    <motion.div
+                        initial={{ opacity: 0, y: -20 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: -20 }}
+                        className={styles.globalAnalysisBar}
+                    >
+                        <div className={styles.analysisBarProgress} style={{ width: `${analysis.progress}%` }} />
+                        <div className={styles.analysisBarContent}>
+                            <Microscope size={14} className={styles.analysisPulse} />
+                            <span>ANALYZING SPECIMEN: {analysis.currentPhase.toUpperCase()} ({analysis.progress}%)</span>
+                        </div>
+                    </motion.div>
+                )}
+            </AnimatePresence>
+
             <CommandPalette />
             {/* Sidebar */}
             {/* Neural Ribbon Sidebar */}
@@ -144,9 +165,21 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
                 {/* Page Content */}
                 <main className={styles.content}>
                     <Breadcrumbs />
-                    {children}
+                    <AnimatePresence mode="wait" initial={false}>
+                        <motion.div
+                            key={pathname}
+                            initial={{ opacity: 0, y: 10 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            exit={{ opacity: 0, y: -10 }}
+                            transition={{ duration: 0.3, ease: 'easeInOut' }}
+                            style={{ height: '100%' }}
+                        >
+                            {children}
+                        </motion.div>
+                    </AnimatePresence>
                 </main>
             </div>
+            <CoPilot />
         </div>
     );
 }
