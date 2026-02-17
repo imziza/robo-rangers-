@@ -60,10 +60,13 @@ export interface ArtifactCardProps {
     matchScore?: number;
     digitized?: number; // percentage 0-100
     onClick?: () => void;
+    selected?: boolean;
+    onToggleSelect?: (e: React.MouseEvent) => void;
 }
 
 import { useState, useEffect } from 'react';
 import { AnimatePresence } from 'framer-motion';
+import { Check } from 'lucide-react';
 
 export function ArtifactCard({
     title,
@@ -75,7 +78,9 @@ export function ArtifactCard({
     status = 'stable',
     matchScore,
     digitized,
-    onClick
+    onClick,
+    selected,
+    onToggleSelect
 }: ArtifactCardProps) {
     const urls = image_urls.length > 0 ? image_urls : (imageUrl ? [imageUrl] : []);
     const [currentIndex, setCurrentIndex] = useState(0);
@@ -89,8 +94,19 @@ export function ArtifactCard({
     }, [urls.length]);
 
     return (
-        <Card variant="artifact" padding="none" onClick={onClick} hoverable>
+        <Card variant="artifact" padding="none" onClick={onClick} hoverable className={selected ? styles.selectedCard : ''}>
             <div className={styles.artifactImageWrapper}>
+                {onToggleSelect && (
+                    <div
+                        className={`${styles.selectIndicator} ${selected ? styles.selected : ''}`}
+                        onClick={(e) => {
+                            e.stopPropagation();
+                            onToggleSelect(e);
+                        }}
+                    >
+                        {selected && <Check size={12} strokeWidth={3} />}
+                    </div>
+                )}
                 {urls.length > 0 ? (
                     <AnimatePresence mode="wait">
                         <motion.img

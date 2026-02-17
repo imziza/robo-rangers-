@@ -158,7 +158,7 @@
   --shadow-elevated: 0 0 40px rgba(201, 162, 39, 0.1);
 
   --glass-bg: rgba(13, 22, 35, 0.4);
-  --glass-blur: 24px;
+  --glass-blur: 32px;
 }
 
 /* 4. MIDNIGHT GLASS ("Deep Void") */
@@ -314,6 +314,15 @@ body::before {
   border: 1px solid var(--border-color);
   box-shadow: var(--shadow-base);
   position: relative;
+  overflow: hidden;
+}
+
+.glass-panel::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.05), transparent 50%);
+  pointer-events: none;
 }
 
 /* Glass Panel Highlight Effect */

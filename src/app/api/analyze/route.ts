@@ -15,11 +15,21 @@ export async function POST(req: NextRequest) {
         if (!images || images.length === 0) return NextResponse.json({ error: 'No images provided' }, { status: 400 });
 
         // Single multimodal call to DeepSeek
-        const report = await analyzeArtifact({
-            images,
-            excavationNotes: notes,
-            location: location ? { latitude: location.lat, longitude: location.lng } : undefined
-        });
+        let report;
+        try {
+            report = await analyzeArtifact({
+                images,
+                excavationNotes: notes,
+                location: location ? { latitude: location.lat, longitude: location.lng } : undefined
+            });
+        } catch (aiError: any) {
+            console.error('[AI_ANALYSIS_FAILED]', aiError);
+            return NextResponse.json({
+                error: 'AI Analysis Core Offline',
+                details: aiError.message,
+                code: 'AI_OFFLINE'
+            }, { status: 503 });
+        }
         const searchParams = buildSearchParamsFromReport({
             material: report.materialAnalysis,
             era: report.culturalContext,
