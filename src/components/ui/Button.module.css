@@ -67,6 +67,10 @@
     border: 1px solid rgba(0, 0, 0, 0.1);
 }
 
+:global([data-theme='ambient']) .primary {
+    box-shadow: 0 0 20px rgba(201, 162, 39, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+}
+
 .primary:hover:not(:disabled) {
     background: linear-gradient(135deg, var(--gold-hover) 0%, var(--gold-primary) 100%);
     box-shadow:
