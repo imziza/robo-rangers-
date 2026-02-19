@@ -1,33 +1,39 @@
 'use client';
-import { useState, useCallback, useEffect } from 'react';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useState, useEffect, Suspense } from 'react';
+import { useRouter } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Camera, FileText, Upload, Microscope } from 'lucide-react';
-import { createSupabaseBrowserClient } from '@/lib/supabase';
+import { useAnalysis, SCAN_PHASES } from '@/providers/AnalysisProvider';
 import { Button } from '@/components/ui/Button';
 import { Textarea } from '@/components/ui/Input';
+import { useToast } from '@/components/ui/Toast';
 import styles from './page.module.css';
 
-const SCAN_PHASES = ['Initializing Sensors', 'Mapping Signature', 'Identifying Material', 'Cross-Referencing', 'Generating Hypothesis', 'Finalizing Report'];
-
-export default function AnalysisPage() {
+function AnalysisContent() {
     const router = useRouter();
-    const searchParams = useSearchParams();
-    const supabase = createSupabaseBrowserClient();
+    const { startAnalysis, isAnalyzing, progress, currentPhase, artifactId, error } = useAnalysis();
+    const { showToast } = useToast();
+
     const [images, setImages] = useState<any[]>([]);
     const [notes, setNotes] = useState('');
     const [location, setLocation] = useState<any>(null);
-    const [isAnalyzing, setIsAnalyzing] = useState(false);
-    const [analysisProgress, setAnalysisProgress] = useState(0);
-    const [currentPhase, setCurrentPhase] = useState(0);
 
     useEffect(() => {
-        if (isAnalyzing) setCurrentPhase(Math.min(Math.floor((analysisProgress / 100) * SCAN_PHASES.length), SCAN_PHASES.length - 1));
-    }, [analysisProgress, isAnalyzing]);
+        if (progress === 100 && artifactId) {
+            const timeout = setTimeout(() => {
+                router.push(`/report/${artifactId}`);
+            }, 1500);
+            return () => clearTimeout(timeout);
+        }
+    }, [progress, artifactId, router]);
 
     const handleImageUpload = (e: any) => {
         const files = Array.from(e.target.files || []);
-        const newImages = files.map((file: any) => ({ id: Math.random().toString(36).substr(2, 9), file, preview: URL.createObjectURL(file) }));
+        const newImages = files.map((file: any) => ({
+            id: Math.random().toString(36).substr(2, 9),
+            file,
+            preview: URL.createObjectURL(file)
+        }));
         setImages(prev => [...prev, ...newImages]);
     };
 
@@ -44,47 +50,39 @@ export default function AnalysisPage() {
                         lng: position.coords.longitude,
                         accuracy: position.coords.accuracy
                     });
+                    showToast('Geospatial link established.', 'success');
                 },
-                (error) => {
-                    console.error('GPS Error:', error);
-                    alert('GEOSPATIAL LINK FAILED: Please ensure location permissions are granted.');
+                (err) => {
+                    console.error('GPS Error:', err);
+                    showToast('Geospatial link failed. Check permissions.', 'error');
                 }
             );
         } else {
-            alert('GEOSPATIAL ERROR: This device does not support satellite positioning.');
+            showToast('Device does not support satellite positioning.', 'error');
         }
     };
 
-    const startAnalysis = async () => {
+    const handleExecute = async () => {
         if (images.length === 0) return;
-        setIsAnalyzing(true); setAnalysisProgress(0);
-        const progressInterval = setInterval(() => setAnalysisProgress(prev => prev >= 98 ? prev : prev + Math.random() * 2), 1000);
-        try {
-            const { data: { user } } = await supabase.auth.getUser();
-            const imageBase64s = await Promise.all(images.map(img => new Promise<string>((resolve, reject) => {
-                const reader = new FileReader(); reader.onload = () => resolve((reader.result as string).split(',')[1]); reader.onerror = reject; reader.readAsDataURL(img.file);
-            })));
-            const response = await fetch('/api/analyze', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ images: imageBase64s, notes, location, userId: user?.id }) });
-            const result = await response.json();
-            if (response.ok) {
-                localStorage.setItem(`report_${result.artifactId}`, JSON.stringify(result.report));
-                const artifactData = { id: result.artifactId, title: result.report.title, classification: result.report.classification, material: result.report.materialAnalysis, era: result.report.culturalContext, status: 'stable', confidence_score: result.report.confidenceScore, image_url: result.report.image_url, created_at: new Date().toISOString() };
-                const catalog = JSON.parse(localStorage.getItem('vault_catalog') || '[]');
-                localStorage.setItem('vault_catalog', JSON.stringify([artifactData, ...catalog]));
-                clearInterval(progressInterval); setAnalysisProgress(100);
-                setTimeout(() => router.push(`/report/${result.artifactId}`), 1000);
-            } else throw new Error(result.details || result.error);
-        } catch (error: any) { alert(`Analysis Failed: ${error.message}`); setIsAnalyzing(false); clearInterval(progressInterval); }
+        await startAnalysis(images, notes, location);
     };
 
     return (
         <div className={styles.container}>
-            <header className={styles.header}><h1 className={styles.title}>Artifact Laboratory</h1><p className={styles.subtitle}>HIGH-FIDELITY OPTICAL & SCHOLARLY ANALYSIS SYSTEM</p></header>
+            <header className={styles.header}>
+                <h1 className={styles.title}>Artifact Laboratory</h1>
+                <p className={styles.subtitle}>HIGH-FIDELITY OPTICAL & SCHOLARLY ANALYSIS SYSTEM</p>
+            </header>
             <div className={styles.content}>
                 <div className={styles.mainPanel}>
                     <AnimatePresence mode="wait">
                         {!isAnalyzing ? (
-                            <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, scale: 0.95 }} className={styles.inputStack}>
+                            <motion.div
+                                initial={{ opacity: 0, y: 20 }}
+                                animate={{ opacity: 1, y: 0 }}
+                                exit={{ opacity: 0, scale: 0.95 }}
+                                className={styles.inputStack}
+                            >
                                 <section className={styles.section}>
                                     <h2 className={styles.sectionTitle}>
                                         <Camera size={16} className={styles.inlineIcon} />
@@ -118,7 +116,12 @@ export default function AnalysisPage() {
                                         <FileText size={16} className={styles.inlineIcon} />
                                         02 FIELD OBSERVATIONS
                                     </h2>
-                                    <Textarea placeholder="INPUT STRATIGRAPHIC OBSERVATIONS..." value={notes} onChange={(e) => setNotes(e.target.value)} variant="dark" />
+                                    <Textarea
+                                        placeholder="INPUT STRATIGRAPHIC OBSERVATIONS..."
+                                        value={notes}
+                                        onChange={(e) => setNotes(e.target.value)}
+                                        variant="dark"
+                                    />
 
                                     <div className={styles.locationBox}>
                                         {location ? (
@@ -141,7 +144,7 @@ export default function AnalysisPage() {
                                     variant="primary"
                                     fullWidth
                                     disabled={images.length === 0}
-                                    onClick={startAnalysis}
+                                    onClick={handleExecute}
                                     leftIcon={<Microscope size={18} />}
                                 >
                                     EXECUTE ANALYSIS
@@ -166,12 +169,12 @@ export default function AnalysisPage() {
                                         <motion.div
                                             className={styles.progressFill}
                                             initial={{ width: 0 }}
-                                            animate={{ width: `${analysisProgress}%` }}
+                                            animate={{ width: `${progress}%` }}
                                         />
                                     </div>
                                     <div className={styles.progressStats}>
                                         <span>SIGNAL: SECURE</span>
-                                        <span>{Math.round(analysisProgress)}% COMPLETE</span>
+                                        <span>{Math.round(progress)}% COMPLETE</span>
                                     </div>
                                     <div className={styles.dataStream}>
                                         {Array(5).fill(0).map((_, i) => (
@@ -187,6 +190,15 @@ export default function AnalysisPage() {
                                         ))}
                                     </div>
                                 </div>
+                                {progress === 100 && (
+                                    <motion.p
+                                        initial={{ opacity: 0 }}
+                                        animate={{ opacity: 1 }}
+                                        className={styles.completionNote}
+                                    >
+                                        ANALYSIS COMPLETE. REDIRECTING TO DOSSIER...
+                                    </motion.p>
+                                )}
                             </motion.div>
                         )}
                     </AnimatePresence>
@@ -196,14 +208,24 @@ export default function AnalysisPage() {
                     <div className={styles.analysisCard}>
                         <div className={styles.statusIndicator}>
                             <div className={styles.pulse} />
-                            LAB STATUS: ACTIVE
+                            LAB STATUS: {isAnalyzing ? 'PROCESSING' : 'ACTIVE'}
                         </div>
                         <p className={styles.disclaimer}>
-                            Initialize optical sensors and field observations to generate a high-fidelity digital specimen report. Our AI-driven hypothesis engine utilizes L-Band satellite data and spectrographic mapping to ensure archival integrity.
+                            {isAnalyzing
+                                ? 'The hypothesis engine is currently cross-referencing global antiquity databases. You may navigate away; analysis will continue in the background.'
+                                : 'Initialize optical sensors and field observations to generate a high-fidelity digital specimen report. Our AI-driven hypothesis engine utilizes L-Band satellite data and spectrographic mapping.'}
                         </p>
                     </div>
                 </aside>
             </div>
         </div>
+    );
+}
+
+export default function AnalysisPage() {
+    return (
+        <Suspense fallback={<div>Loading Laboratory...</div>}>
+            <AnalysisContent />
+        </Suspense>
     );
 }

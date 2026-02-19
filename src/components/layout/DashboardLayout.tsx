@@ -22,10 +22,14 @@ import {
     Sun,
     Moon,
     Sparkles,
+    Activity,
     LogOut as LucideLogOut
 } from 'lucide-react';
 import { NeuralSidebar } from './NeuralSidebar';
 import { CommandPalette } from '@/components/ui/CommandPalette';
+import { MissionStart } from '@/components/ui/MissionStart';
+import { useAnalysis } from '@/providers/AnalysisProvider';
+import { motion, AnimatePresence } from 'framer-motion';
 import styles from './DashboardLayout.module.css';
 
 interface DashboardLayoutProps {
@@ -33,6 +37,7 @@ interface DashboardLayoutProps {
 }
 
 const NAV_ITEMS = [
+    { href: '/', label: 'Pulse', icon: Activity },
     { href: '/vault', label: 'Vault', icon: Database },
     { href: '/atlas', label: 'Arch-Atlas', icon: MapIcon },
     { href: '/analysis', label: 'Analysis', icon: Microscope },
@@ -46,6 +51,7 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
     const pathname = usePathname();
     const router = useRouter();
     const { theme, toggleTheme } = useTheme();
+    const { isAnalyzing, progress } = useAnalysis();
     const supabase = createSupabaseBrowserClient();
 
     const [searchQuery, setSearchQuery] = useState('');
@@ -81,6 +87,7 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
     return (
         <div className={styles.container}>
             <CommandPalette />
+            <MissionStart />
             {/* Sidebar */}
             {/* Neural Ribbon Sidebar */}
             <NeuralSidebar />
@@ -113,13 +120,42 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
                     </div>
 
                     <nav className={styles.topNav}>
-                        <Link href="/vault" className={styles.topNavLink}>Dashboard</Link>
+                        <Link href="/" className={styles.topNavLink}>Pulse</Link>
+                        <Link href="/vault" className={styles.topNavLink}>Vault</Link>
                         <Link href="/atlas" className={styles.topNavLink}>Arch-Atlas</Link>
                         <Link href="/archive" className={styles.topNavLink}>Archive</Link>
-                        <Link href="/teams" className={styles.topNavLink}>Teams</Link>
                     </nav>
 
                     <div className={styles.topBarRight}>
+                        <AnimatePresence>
+                            {isAnalyzing && (
+                                <motion.div
+                                    initial={{ opacity: 0, scale: 0.9 }}
+                                    animate={{ opacity: 1, scale: 1 }}
+                                    exit={{ opacity: 0, scale: 0.9 }}
+                                    className={styles.analysisProgressIndicator}
+                                    onClick={() => router.push('/analysis')}
+                                >
+                                    <div className={styles.progressRing}>
+                                        <svg viewBox="0 0 36 36" className={styles.circularChart}>
+                                            <path className={styles.circleBg}
+                                                d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
+                                            />
+                                            <motion.path className={styles.circle}
+                                                strokeDasharray={`${progress}, 100`}
+                                                d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
+                                            />
+                                        </svg>
+                                        <Microscope size={12} className={styles.progressIcon} />
+                                    </div>
+                                    <div className={styles.progressText}>
+                                        <span className={styles.progressLabel}>Analyzing...</span>
+                                        <span className={styles.progressValue}>{Math.round(progress)}%</span>
+                                    </div>
+                                </motion.div>
+                            )}
+                        </AnimatePresence>
+
                         <button onClick={toggleTheme} className={styles.notificationBtn} title="Toggle Theme">
                             {theme === 'dark' ? <Moon size={18} /> : theme === 'light' ? <Sun size={18} /> : <Sparkles size={18} />}
                         </button>

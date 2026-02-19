@@ -1,0 +1,275 @@
+.container {
+    padding: var(--space-8);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-8);
+    animation: fadeIn 0.5s ease-out;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+}
+
+.title {
+    font-size: var(--text-4xl);
+    color: var(--text-primary);
+    margin-bottom: var(--space-1);
+    letter-spacing: -0.02em;
+}
+
+.subtitle {
+    font-size: var(--text-xs);
+    color: var(--gold-primary);
+    font-family: var(--font-ui);
+    letter-spacing: 0.2em;
+    font-weight: 600;
+}
+
+.systemStatus {
+    display: flex;
+    gap: var(--space-6);
+    background: var(--bg-card);
+    padding: var(--space-3) var(--space-6);
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--border-color);
+}
+
+.statusItem {
+    display: flex;
+    flex-direction: column;
+}
+
+.statusLabel {
+    font-size: 10px;
+    color: var(--text-tertiary);
+    letter-spacing: 0.1em;
+}
+
+.statusValue {
+    font-size: var(--text-sm);
+    color: var(--status-stable);
+    font-weight: 700;
+    font-family: var(--font-ui);
+}
+
+.statusDivider {
+    width: 1px;
+    background: var(--border-color);
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+    grid-template-rows: auto auto;
+    gap: var(--space-6);
+}
+
+.integrityWidget {
+    grid-column: span 5;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+}
+
+.feedWidget {
+    grid-column: span 7;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+}
+
+.atlasWidget {
+    grid-column: span 8;
+    height: 320px;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+}
+
+.quickActions {
+    grid-column: span 4;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    justify-content: center;
+}
+
+.widgetHeader {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+}
+
+.widgetIcon {
+    color: var(--gold-primary);
+}
+
+.widgetHeader h3 {
+    font-family: var(--font-ui);
+    font-size: var(--text-base);
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+}
+
+.integrityScore {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+}
+
+.scoreValue {
+    font-size: var(--text-3xl);
+    font-weight: 700;
+    font-family: var(--font-ui);
+    color: var(--text-primary);
+}
+
+.integrityBar {
+    height: 4px;
+    background: var(--bg-input);
+    border-radius: var(--radius-full);
+    overflow: hidden;
+}
+
+.integrityFill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--gold-primary), var(--status-stable));
+}
+
+.widgetDesc {
+    font-size: var(--text-sm);
+    color: var(--text-secondary);
+    line-height: 1.5;
+}
+
+.feedList {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+}
+
+.feedItem {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+    padding: var(--space-3);
+    border-radius: var(--radius-md);
+    background: var(--bg-input);
+    border: 1px solid transparent;
+    transition: all 0.2s ease;
+    cursor: pointer;
+}
+
+.feedItem:hover {
+    background: var(--bg-card-hover);
+    border-color: var(--border-color);
+}
+
+.feedIcon {
+    width: 28px;
+    height: 28px;
+    border-radius: var(--radius-sm);
+    background: var(--gold-muted);
+    color: var(--gold-primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.feedContent {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+}
+
+.feedTitle {
+    font-size: var(--text-sm);
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.feedMeta {
+    font-size: 11px;
+    color: var(--text-tertiary);
+}
+
+.feedArrow {
+    color: var(--text-tertiary);
+    opacity: 0;
+    transition: opacity 0.2s ease;
+}
+
+.feedItem:hover .feedArrow {
+    opacity: 1;
+}
+
+.viewMoreBtn {
+    margin-top: auto;
+    color: var(--text-tertiary);
+}
+
+.miniMap {
+    flex: 1;
+    background: var(--bg-darker);
+    border-radius: var(--radius-md);
+    position: relative;
+    overflow: hidden;
+    border: 1px solid var(--border-color);
+}
+
+.mapGrid {
+    position: absolute;
+    inset: 0;
+    background-image:
+        linear-gradient(var(--border-color) 1px, transparent 1px),
+        linear-gradient(90deg, var(--border-color) 1px, transparent 1px);
+    background-size: 20px 20px;
+    opacity: 0.1;
+}
+
+.mapMarker {
+    position: absolute;
+    width: 6px;
+    height: 6px;
+    background: var(--gold-primary);
+    border-radius: var(--radius-full);
+    box-shadow: 0 0 10px var(--gold-primary);
+}
+
+.atlasStats {
+    display: flex;
+    justify-content: space-around;
+}
+
+.stat {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.statLabel {
+    font-size: 10px;
+    color: var(--text-tertiary);
+    text-transform: uppercase;
+}
+
+.statValue {
+    font-size: var(--text-lg);
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.emptyFeed {
+    padding: var(--space-8);
+    text-align: center;
+    color: var(--text-tertiary);
+    font-size: var(--text-sm);
+    font-style: italic;
+}

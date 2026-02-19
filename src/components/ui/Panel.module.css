@@ -16,6 +16,11 @@
     box-shadow: var(--shadow-base);
 }
 
+:global([data-theme='ambient']) .glass {
+    box-shadow: 0 0 30px rgba(201, 162, 39, 0.1), var(--shadow-base);
+    border-color: rgba(201, 162, 39, 0.2);
+}
+
 .glass::before {
     content: '';
     position: absolute;
