@@ -319,15 +319,34 @@
 }
 
 .scannerDisk {
-    width: 200px;
-    height: 200px;
+    width: 240px;
+    height: 240px;
     border-radius: 50%;
-    border: 1px solid var(--gold-muted);
+    border: 2px solid rgba(201, 162, 39, 0.2);
     position: relative;
     display: flex;
     align-items: center;
     justify-content: center;
-    background: radial-gradient(circle, var(--gold-muted) 0%, transparent 70%);
+    background: radial-gradient(circle, rgba(201, 162, 39, 0.05) 0%, transparent 70%);
+}
+
+.spectrograph {
+    position: absolute;
+    inset: -20px;
+    border-radius: 50%;
+    border: 1px solid rgba(201, 162, 39, 0.1);
+    animation: rotate 10s linear infinite;
+}
+
+.spectroBar {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 2px;
+    height: 40%;
+    background: var(--gold-primary);
+    transform-origin: bottom center;
+    opacity: 0.3;
 }
 
 .scanningIcon {

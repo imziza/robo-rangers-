@@ -16,6 +16,7 @@ export default function AnalysisPage() {
     const supabase = createSupabaseBrowserClient();
     const [images, setImages] = useState<any[]>([]);
     const [notes, setNotes] = useState('');
+    const [deterministicSeeds, setDeterministicSeeds] = useState<string[]>([]);
     const [location, setLocation] = useState<any>(null);
     const [isAnalyzing, setIsAnalyzing] = useState(false);
     const [analysisProgress, setAnalysisProgress] = useState(0);
@@ -27,7 +28,7 @@ export default function AnalysisPage() {
 
     const handleImageUpload = (e: any) => {
         const files = Array.from(e.target.files || []);
-        const newImages = files.map((file: any) => ({ id: Math.random().toString(36).substr(2, 9), file, preview: URL.createObjectURL(file) }));
+        const newImages = files.map((file: any) => ({ id: crypto.randomUUID(), file, preview: URL.createObjectURL(file) }));
         setImages(prev => [...prev, ...newImages]);
     };
 
@@ -57,8 +58,12 @@ export default function AnalysisPage() {
 
     const startAnalysis = async () => {
         if (images.length === 0) return;
-        setIsAnalyzing(true); setAnalysisProgress(0);
-        const progressInterval = setInterval(() => setAnalysisProgress(prev => prev >= 98 ? prev : prev + Math.random() * 2), 1000);
+        setIsAnalyzing(true);
+        setAnalysisProgress(0);
+        // Generate seeds once at start of analysis to avoid re-renders changing them
+        setDeterministicSeeds(Array(10).fill(0).map(() => `0x${Math.floor(Math.random() * 0xFFFFFFFF).toString(16).toUpperCase()}`));
+
+        const progressInterval = setInterval(() => setAnalysisProgress(prev => prev >= 98 ? prev : prev + 1.5), 1000);
         try {
             const { data: { user } } = await supabase.auth.getUser();
             const imageBase64s = await Promise.all(images.map(img => new Promise<string>((resolve, reject) => {
@@ -150,6 +155,15 @@ export default function AnalysisPage() {
                         ) : (
                             <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className={styles.scanningWrapper}>
                                 <div className={styles.scannerDisk}>
+                                    <div className={styles.spectrograph}>
+                                        {[...Array(12)].map((_, i) => (
+                                            <div
+                                                key={i}
+                                                className={styles.spectroBar}
+                                                style={{ transform: `rotate(${i * 30}deg) translateY(-50%)` }}
+                                            />
+                                        ))}
+                                    </div>
                                     <div className={styles.scanLine} />
                                     <Microscope size={48} className={styles.scanningIcon} />
                                     <svg className={styles.scannerRing} viewBox="0 0 100 100">
@@ -174,7 +188,7 @@ export default function AnalysisPage() {
                                         <span>{Math.round(analysisProgress)}% COMPLETE</span>
                                     </div>
                                     <div className={styles.dataStream}>
-                                        {Array(5).fill(0).map((_, i) => (
+                                        {deterministicSeeds.slice(0, 5).map((seed, i) => (
                                             <motion.div
                                                 key={i}
                                                 initial={{ opacity: 0, x: -10 }}
@@ -182,7 +196,7 @@ export default function AnalysisPage() {
                                                 transition={{ duration: 2, repeat: Infinity, delay: i * 0.4 }}
                                                 className={styles.streamLine}
                                             >
-                                                {`> 0x${Math.random().toString(16).slice(2, 10).toUpperCase()} - EXTRACTING METADATA...`}
+                                                {`> ${seed} - EXTRACTING METADATA...`}
                                             </motion.div>
                                         ))}
                                     </div>
