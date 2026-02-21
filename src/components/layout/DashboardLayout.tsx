@@ -26,6 +26,8 @@ import {
 } from 'lucide-react';
 import { NeuralSidebar } from './NeuralSidebar';
 import { CommandPalette } from '@/components/ui/CommandPalette';
+import { MissionStart } from '@/components/ui/MissionStart';
+import { ScholarlyCoPilot } from '@/components/ui/ScholarlyCoPilot';
 import styles from './DashboardLayout.module.css';
 
 interface DashboardLayoutProps {
@@ -147,6 +149,10 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
                     {children}
                 </main>
             </div>
+
+            {/* Global Intelligence Layer */}
+            <MissionStart />
+            <ScholarlyCoPilot />
         </div>
     );
 }

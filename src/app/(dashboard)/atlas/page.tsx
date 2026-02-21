@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState, useMemo } from 'react';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import maplibregl from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { createSupabaseBrowserClient } from '@/lib/supabase';
@@ -59,6 +59,7 @@ const ERAS = [
 
 export default function AtlasPage() {
     const router = useRouter();
+    const searchParams = useSearchParams();
     const mapContainer = useRef<HTMLDivElement>(null);
     const map = useRef<maplibregl.Map | null>(null);
 
@@ -299,6 +300,39 @@ export default function AtlasPage() {
 
         return () => map.current?.remove();
     }, []);
+
+    // Handle incoming coordinates from deep-links
+    useEffect(() => {
+        const lat = searchParams.get('lat');
+        const lng = searchParams.get('lng');
+        let tempMarker: maplibregl.Marker | null = null;
+
+        if (lat && lng && map.current) {
+            const center: [number, number] = [parseFloat(lng), parseFloat(lat)];
+            map.current.flyTo({
+                center,
+                zoom: 14,
+                essential: true,
+                duration: 3000
+            });
+
+            // Create a temporary highlight for the deep-linked location
+            const el = document.createElement('div');
+            el.className = styles.markerBeacon;
+            el.innerHTML = `
+                <div class="${styles.beaconCore}" style="background-color: var(--gold-primary); box-shadow: 0 0 20px var(--gold-primary);"></div>
+                <div class="${styles.beaconPulse}" style="border-color: var(--gold-primary);"></div>
+            `;
+
+            tempMarker = new maplibregl.Marker({ element: el })
+                .setLngLat(center)
+                .addTo(map.current);
+        }
+
+        return () => {
+            if (tempMarker) tempMarker.remove();
+        };
+    }, [searchParams, map.current]);
 
     const handleSearch = async (e: React.FormEvent) => {
         e.preventDefault();

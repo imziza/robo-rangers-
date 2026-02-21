@@ -1,0 +1,293 @@
+.container {
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+    padding: 1rem;
+    animation: fadeIn 0.8s ease-out;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    border-bottom: 1px solid rgba(201, 162, 39, 0.1);
+    padding-bottom: 1.5rem;
+}
+
+.title {
+    font-size: 2.5rem;
+    font-weight: 900;
+    letter-spacing: -0.02em;
+    background: linear-gradient(to bottom, #fff, #a1a1aa);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin: 0;
+}
+
+.subtitle {
+    font-size: 0.75rem;
+    font-weight: 800;
+    letter-spacing: 0.2em;
+    color: var(--gold-primary, #c9a227);
+    margin: 0.5rem 0 0 0;
+    opacity: 0.8;
+}
+
+.systemStatus {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    color: var(--status-stable);
+    background: var(--status-stable-bg);
+    padding: 0.5rem 1rem;
+    border-radius: 2rem;
+    border: 1px solid var(--status-stable);
+}
+
+.pulseDot {
+    width: 6px;
+    height: 6px;
+    background: var(--status-stable);
+    border-radius: 50%;
+    box-shadow: 0 0 10px var(--status-stable);
+    animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+    0% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.5); opacity: 0.5; }
+    100% { transform: scale(1); opacity: 1; }
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: 1.5fr 1fr;
+    grid-template-rows: auto auto;
+    gap: 1.5rem;
+}
+
+.mainFeed {
+    grid-row: span 2;
+}
+
+.panelHeader {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 1.5rem;
+}
+
+.panelHeader h2 {
+    font-size: 1rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    margin: 0;
+}
+
+.panelIcon {
+    color: var(--gold-primary, #c9a227);
+}
+
+.liveBadge {
+    font-size: 0.6rem;
+    font-weight: 900;
+    color: #ef4444;
+    border: 1px solid rgba(239, 68, 68, 0.3);
+    padding: 0.1rem 0.4rem;
+    border-radius: 4px;
+    margin-left: auto;
+}
+
+.feedContent {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.feedItem {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1rem;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    border-radius: 12px;
+    transition: all 0.2s ease;
+}
+
+.feedItem:hover {
+    background: rgba(255, 255, 255, 0.05);
+    border-color: rgba(201, 162, 39, 0.2);
+    transform: translateX(4px);
+}
+
+.feedIcon {
+    width: 32px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(201, 162, 39, 0.1);
+    color: var(--gold-primary, #c9a227);
+    border-radius: 8px;
+}
+
+.feedInfo {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+}
+
+.feedTitle {
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+.feedMeta {
+    font-size: 0.7rem;
+    color: var(--text-secondary, #a1a1aa);
+    font-weight: 500;
+}
+
+.feedTime {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.65rem;
+    color: var(--text-secondary, #a1a1aa);
+    font-weight: 600;
+}
+
+.metrics {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+}
+
+.metricItem {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.metricLabel {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+.metricStatus {
+    font-size: 0.65rem;
+    color: var(--gold-primary, #c9a227);
+    opacity: 0.7;
+}
+
+.metricTrack {
+    height: 4px;
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 2px;
+    overflow: hidden;
+}
+
+.metricFill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--gold-primary, #c9a227), #fff);
+    border-radius: 2px;
+}
+
+.metricValue {
+    font-size: 0.65rem;
+    font-weight: 700;
+    color: var(--text-secondary, #a1a1aa);
+    align-self: flex-end;
+}
+
+.miniMap {
+    height: 180px;
+    background: rgba(0, 0, 0, 0.2);
+    border-radius: 12px;
+    position: relative;
+    overflow: hidden;
+    margin-bottom: 1rem;
+    border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.mapGrid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    grid-template-rows: repeat(3, 1fr);
+    height: 100%;
+}
+
+.gridNode {
+    border: 0.5px solid rgba(201, 162, 39, 0.05);
+}
+
+.hotspot {
+    position: absolute;
+    width: 8px;
+    height: 8px;
+    background: var(--gold-primary, #c9a227);
+    border-radius: 50%;
+    box-shadow: 0 0 15px var(--gold-primary, #c9a227);
+}
+
+.mapLabel {
+    position: absolute;
+    bottom: 0.75rem;
+    left: 0.75rem;
+    font-size: 0.6rem;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    color: var(--gold-primary, #c9a227);
+    background: rgba(0, 0, 0, 0.6);
+    padding: 0.2rem 0.5rem;
+    border-radius: 4px;
+}
+
+.nodeStats {
+    display: flex;
+    justify-content: space-between;
+}
+
+.nodeStat {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: var(--text-secondary, #a1a1aa);
+}
+
+.quickActions {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.loading, .emptyFeed {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 3rem;
+    color: var(--text-secondary, #a1a1aa);
+    gap: 1rem;
+    font-size: 0.9rem;
+}
+
+@media (max-width: 1024px) {
+    .grid {
+        grid-template-columns: 1fr;
+    }
+}

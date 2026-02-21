@@ -49,9 +49,15 @@ export function LivingLightBackground() {
     });
 
     return (
-        <div className="fixed inset-0 z-[-1] bg-[#050505] overflow-hidden pointer-events-none">
+        <div className="fixed inset-0 z-[-1] bg-[var(--bg-main)] overflow-hidden pointer-events-none">
             {/* Base Atmosphere */}
-            <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,rgba(201,162,39,0.03)_0%,transparent_70%)]" />
+            <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,var(--gold-muted)_0%,transparent_70%)]" />
+
+            {/* Deep Nebulas (Ambient Mode) */}
+            <div className="absolute inset-0 opacity-20 mix-blend-screen pointer-events-none">
+                <div className="absolute top-[-10%] left-[-10%] w-[60%] h-[60%] rounded-full bg-blue-900/20 blur-[120px]" />
+                <div className="absolute bottom-[-10%] right-[-10%] w-[50%] h-[50%] rounded-full bg-purple-900/20 blur-[120px]" />
+            </div>
 
             {/* Stars with Parallax */}
             <motion.div
@@ -63,12 +69,13 @@ export function LivingLightBackground() {
 
             {/* Mouse Glow */}
             <motion.div
-                className="absolute w-[400px] h-[400px] rounded-full bg-gold-500/5 blur-[100px]"
+                className="absolute w-[500px] h-[500px] rounded-full bg-[var(--gold-glow)] blur-[100px]"
                 style={{
                     left: mouseX,
                     top: mouseY,
                     x: '-50%',
-                    y: '-50%'
+                    y: '-50%',
+                    opacity: 0.15
                 }}
             />
 
