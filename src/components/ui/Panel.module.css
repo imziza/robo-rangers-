@@ -9,33 +9,42 @@
 
 /* VARIANTS */
 
-/* 1. GLASS (Frosted) */
+/* 1. GLASS (Frosted Cinematic) */
 .glass {
     background: var(--glass-bg);
     backdrop-filter: blur(var(--glass-blur));
     box-shadow: var(--shadow-base);
+    border: 1px solid rgba(255, 255, 255, 0.08);
 }
 
 .glass::before {
     content: '';
     position: absolute;
     inset: 0;
-    background: var(--texture-glass-shine);
+    background: linear-gradient(135deg,
+        rgba(255, 255, 255, 0.05) 0%,
+        transparent 40%,
+        rgba(255, 255, 255, 0.02) 100%);
     pointer-events: none;
-    opacity: 0.6;
+    z-index: 1;
 }
 
-/* 2. VOID (Deep Dark) */
+/* Subtle outer glow for ambient mode */
+[data-theme='ambient'] .glass {
+    box-shadow: 0 0 30px rgba(201, 162, 39, 0.05);
+    border-color: rgba(201, 162, 39, 0.15);
+}
+
+/* 2. VOID (Institutional Deep) */
 .void {
-    background: var(--bg-darker);
-    border-color: rgba(255, 255, 255, 0.05);
-    box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.5);
+    background: #050507;
+    border-color: rgba(255, 255, 255, 0.03);
+    box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.8);
 }
 
-/* 3. METAL (Brushed) */
+/* 3. METAL (Brushed Industrial) */
 .metal {
-    background: linear-gradient(180deg, #2A2A2D 0%, #202022 100%);
-    position: relative;
+    background: linear-gradient(180deg, #252528 0%, #151517 100%);
 }
 
 .metal::after {
@@ -43,52 +52,39 @@
     position: absolute;
     inset: 0;
     background-image: var(--texture-metal);
-    opacity: 0.3;
+    opacity: 0.2;
     pointer-events: none;
     z-index: 1;
 }
 
-/* 4. OUTLINE (Minimal) */
+/* 4. OUTLINE (Precision Minimal) */
 .outline {
     background: transparent;
-    border: 1px dashed var(--border-color);
+    border: 1px solid var(--border-color);
+    border-style: dashed;
 }
 
 /* ELEVATION */
 .elevation-0 {
     box-shadow: none;
-    z-index: var(--z-base);
 }
 
 .elevation-1 {
     box-shadow: var(--shadow-base);
-    z-index: var(--z-base);
 }
 
 .elevation-2 {
     box-shadow: var(--shadow-elevated);
-    z-index: var(--z-floating);
     transform: translateY(-2px);
 }
 
 .elevation-3 {
-    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
-    z-index: var(--z-modal);
+    box-shadow: 0 30px 60px rgba(0, 0, 0, 0.6);
+    transform: translateY(-4px);
 }
 
 /* CONTENT PADDING */
-.padding-none {
-    padding: 0;
-}
-
-.padding-sm {
-    padding: var(--space-3);
-}
-
-.padding-md {
-    padding: var(--space-6);
-}
-
-.padding-lg {
-    padding: var(--space-8);
-}
+.padding-none { padding: 0; }
+.padding-sm { padding: var(--space-4); }
+.padding-md { padding: var(--space-8); }
+.padding-lg { padding: var(--space-12); }

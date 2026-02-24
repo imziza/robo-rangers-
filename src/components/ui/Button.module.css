@@ -12,21 +12,21 @@
     cursor: pointer;
     transition: all var(--transition-fast);
     text-transform: uppercase;
-    letter-spacing: 0.05em;
+    letter-spacing: 0.1em;
     white-space: nowrap;
     position: relative;
     overflow: hidden;
-    backdrop-filter: blur(4px);
+    backdrop-filter: blur(8px);
     z-index: 1;
 }
 
 /* Base Physics */
 .button:active:not(:disabled) {
-    transform: scale(0.98);
+    transform: scale(0.96);
 }
 
 .button:disabled {
-    opacity: 0.5;
+    opacity: 0.4;
     cursor: not-allowed;
     filter: grayscale(100%);
 }
@@ -39,45 +39,46 @@
 /* Sizes */
 .sm {
     height: 32px;
-    padding: 0 var(--space-3);
-    font-size: var(--text-xs);
+    padding: 0 var(--space-4);
+    font-size: 10px;
 }
 
 .md {
-    height: 40px;
-    padding: 0 var(--space-4);
-    font-size: var(--text-sm);
+    height: 42px;
+    padding: 0 var(--space-6);
+    font-size: 12px;
 }
 
 .lg {
-    height: 48px;
-    padding: 0 var(--space-6);
-    font-size: var(--text-base);
+    height: 54px;
+    padding: 0 var(--space-8);
+    font-size: 14px;
 }
 
 /* --- VARIANTS --- */
 
-/* PRIMARY: "Gold Plated" */
+/* PRIMARY: "Cinematic Gold" */
 .primary {
     background: linear-gradient(135deg, var(--gold-primary) 0%, var(--gold-secondary) 100%);
     color: #000;
     box-shadow:
-        0 4px 12px rgba(201, 162, 39, 0.3),
+        0 4px 20px rgba(201, 162, 39, 0.2),
         inset 0 1px 0 rgba(255, 255, 255, 0.4);
-    border: 1px solid rgba(0, 0, 0, 0.1);
+    border: 1px solid rgba(0, 0, 0, 0.2);
+    font-weight: 600;
 }
 
 .primary:hover:not(:disabled) {
     background: linear-gradient(135deg, var(--gold-hover) 0%, var(--gold-primary) 100%);
     box-shadow:
-        0 6px 20px rgba(201, 162, 39, 0.4),
+        0 8px 25px rgba(201, 162, 39, 0.4),
         inset 0 1px 0 rgba(255, 255, 255, 0.5);
-    transform: translateY(-1px);
+    transform: translateY(-2px);
 }
 
-/* SECONDARY: "Frosted Glass" */
+/* SECONDARY: "Institutional Glass" */
 .secondary {
-    background: rgba(255, 255, 255, 0.05);
+    background: var(--glass-bg);
     color: var(--text-primary);
     border: 1px solid var(--border-color);
     box-shadow: var(--shadow-base);
@@ -87,42 +88,45 @@
     background: rgba(255, 255, 255, 0.1);
     border-color: var(--gold-muted);
     color: var(--gold-primary);
+    transform: translateY(-1px);
 }
 
-/* GHOST: "Interactive Void" */
+/* GHOST: "Neural Interface" */
 .ghost {
     background: transparent;
     color: var(--text-secondary);
 }
 
 .ghost:hover:not(:disabled) {
-    background: rgba(255, 255, 255, 0.03);
-    color: var(--text-primary);
+    background: rgba(201, 162, 39, 0.05);
+    color: var(--gold-primary);
 }
 
-/* OUTLINE: "Etched" */
+/* OUTLINE: "Precision Etched" */
 .outline {
     background: transparent;
-    border: 1px solid var(--gold-muted);
-    color: var(--gold-primary);
+    border: 1px solid var(--border-color);
+    color: var(--text-secondary);
 }
 
 .outline:hover:not(:disabled) {
     border-color: var(--gold-primary);
-    background: rgba(201, 162, 39, 0.05);
+    color: var(--gold-primary);
+    background: rgba(201, 162, 39, 0.03);
     box-shadow: 0 0 15px rgba(201, 162, 39, 0.1);
 }
 
-/* DANGER: "Critical Mass" */
+/* DANGER: "System Alert" */
 .danger {
-    background: rgba(239, 68, 68, 0.15);
+    background: rgba(239, 68, 68, 0.1);
     color: #EF4444;
-    border: 1px solid rgba(239, 68, 68, 0.3);
+    border: 1px solid rgba(239, 68, 68, 0.2);
 }
 
 .danger:hover:not(:disabled) {
-    background: rgba(239, 68, 68, 0.25);
-    box-shadow: 0 0 15px rgba(239, 68, 68, 0.2);
+    background: rgba(239, 68, 68, 0.2);
+    border-color: #EF4444;
+    box-shadow: 0 0 20px rgba(239, 68, 68, 0.2);
 }
 
 /* Full Width */
@@ -136,54 +140,40 @@
 }
 
 .spinner {
-    width: 16px;
-    height: 16px;
-    animation: spin 0.8s linear infinite;
-}
-
-.spinner svg {
-    width: 100%;
-    height: 100%;
-}
-
-@keyframes spin {
-    from {
-        transform: rotate(0deg);
-    }
-
-    to {
-        transform: rotate(360deg);
-    }
-}
-
-/* Icon */
-.icon {
     display: flex;
     align-items: center;
     justify-content: center;
+    margin-right: 8px;
+}
+
+/* Inner Glow Effect */
+.button::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.1) 0%, transparent 50%, rgba(0, 0, 0, 0.1) 100%);
+    pointer-events: none;
+}
+
+.primary::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at center, rgba(255, 255, 255, 0.3) 0%, transparent 80%);
+    opacity: 0;
+    transition: opacity 0.4s;
+}
+
+.primary:hover::before {
+    opacity: 1;
 }
 
 .icon svg {
-    width: 16px;
-    height: 16px;
+    width: 1.2em;
+    height: 1.2em;
 }
 
 .label {
     position: relative;
     z-index: 2;
-}
-
-/* Inner Glow Effect for Primary */
-.primary::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: radial-gradient(circle at center, rgba(255, 255, 255, 0.4) 0%, transparent 70%);
-    opacity: 0;
-    transition: opacity 0.3s ease;
-    mix-blend-mode: overlay;
-}
-
-.primary:hover::before {
-    opacity: 1;
 }

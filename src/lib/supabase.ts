@@ -2,8 +2,8 @@
 import { createClient } from '@supabase/supabase-js';
 import { createBrowserClient } from '@supabase/ssr';
 
-const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!;
-const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
+const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || '';
+const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || '';
 
 // Browser client for client-side operations
 export function createSupabaseBrowserClient() {
@@ -11,7 +11,10 @@ export function createSupabaseBrowserClient() {
 }
 
 // Standard client for server components
-export const supabase = createClient(supabaseUrl, supabaseAnonKey);
+// Fallback to empty string to prevent immediate crash during build if keys are missing
+export const supabase = (supabaseUrl && supabaseAnonKey)
+    ? createClient(supabaseUrl, supabaseAnonKey)
+    : null as any;
 
 // Database types
 export type Database = {

@@ -7,12 +7,14 @@ import { motion, useMotionValue, useSpring, useTransform, AnimatePresence } from
 import { createSupabaseBrowserClient } from '@/lib/supabase';
 import {
     Database, Map as MapIcon, Microscope, Compass, Archive,
-    Users, MessageSquare, Plus, LogOut, Sparkles
+    Users, MessageSquare, Plus, LogOut, Sparkles, Pin, PinOff,
+    Home, LayoutGrid
 } from 'lucide-react';
 import styles from './NeuralSidebar.module.css';
 
 // --- Configuration ---
 const NAV_ITEMS = [
+    { id: 'home', href: '/', label: 'Aletheon Pulse', icon: Home },
     { id: 'vault', href: '/vault', label: 'Vault', icon: Database },
     { id: 'atlas', href: '/atlas', label: 'Arch-Atlas', icon: MapIcon },
     { id: 'analysis', href: '/analysis', label: 'Analysis', icon: Microscope },
@@ -28,22 +30,44 @@ export function NeuralSidebar() {
     const supabase = createSupabaseBrowserClient();
     const containerRef = useRef<HTMLDivElement>(null);
 
-    // --- State: Chrono-Stack (Recency) ---
-    // Initialize with default order, but update as user clicks
+    // --- State: Modes & Persistence ---
+    const [isStable, setIsStable] = useState(false);
     const [stackOrder, setStackOrder] = useState(NAV_ITEMS.map(i => i.id));
-
-    // --- State: Breathing Dock ---
     const [isIdle, setIsIdle] = useState(false);
 
     // --- Physics: Gravity Wells ---
     const mouseX = useMotionValue(0);
     const mouseY = useMotionValue(0);
 
+    // Load preferences
+    useEffect(() => {
+        const savedMode = localStorage.getItem('neural_sidebar_stable');
+        if (savedMode === 'true') setIsStable(true);
+
+        const savedOrder = localStorage.getItem('neural_sidebar_order');
+        if (savedOrder && !isStable) setStackOrder(JSON.parse(savedOrder));
+    }, []);
+
     // Handle interaction to update Chrono-Stack
     const handleInteraction = (id: string) => {
+        if (isStable) return; // Don't reorder in stable mode
+
         setStackOrder(prev => {
-            const newOrder = prev.filter(item => item !== id);
-            return [id, ...newOrder]; // Move clicked to top
+            const newOrder = [id, ...prev.filter(item => item !== id)];
+            localStorage.setItem('neural_sidebar_order', JSON.stringify(newOrder));
+            return newOrder;
+        });
+    };
+
+    const toggleStableMode = () => {
+        setIsStable(prev => {
+            const next = !prev;
+            localStorage.setItem('neural_sidebar_stable', String(next));
+            if (next) {
+                // When entering stable mode, reset to default NAV_ITEMS order
+                setStackOrder(NAV_ITEMS.map(i => i.id));
+            }
+            return next;
         });
     };
 
@@ -53,7 +77,7 @@ export function NeuralSidebar() {
         const resetIdle = () => {
             setIsIdle(false);
             clearTimeout(timeout);
-            timeout = setTimeout(() => setIsIdle(true), 3000); // 3s interaction -> Breathe
+            timeout = setTimeout(() => setIsIdle(true), 3000);
         };
 
         window.addEventListener('mousemove', resetIdle);
@@ -74,50 +98,62 @@ export function NeuralSidebar() {
         return () => window.removeEventListener('mousemove', handleMouseMove);
     }, [mouseX, mouseY]);
 
+    // Derived Nav Order
+    const currentNavItems = isStable
+        ? NAV_ITEMS
+        : [...NAV_ITEMS].sort((a, b) => stackOrder.indexOf(a.id) - stackOrder.indexOf(b.id));
+
     return (
         <motion.aside
             ref={containerRef}
             className={styles.ribbonContainer}
             initial={false}
-            animate={{ width: 80 }} // Base width
+            animate={{ width: 80 }}
         >
             <div className={`${styles.ribbonBody} ${isIdle ? styles.breathing : ''}`}>
                 <div className={styles.amoebaContainer}>
                     {/* Logo (Static Anchor) */}
-                    <div className={styles.logo}>
+                    <Link href="/" className={styles.logo}>
                         <Sparkles size={28} strokeWidth={1.5} />
-                    </div>
+                    </Link>
 
                     {/* Nav Items with Chrono-Stack & Gravity Logic */}
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                        {NAV_ITEMS.map((item) => {
-                            const index = stackOrder.indexOf(item.id);
-                            // Only apply dramatic stack usage if recently interacted. 
-                            // For usability, we keep visual order but change Z-depth/Scale.
+                    <div className={styles.navGroup}>
+                        <AnimatePresence initial={false}>
+                            {currentNavItems.map((item, index) => {
+                                const isTop = index === 0;
+                                const isBottom = index > 5;
+                                const isActive = pathname === item.href || (item.id === 'home' && pathname === '/');
 
-                            // Visual Weight calculation based on simple index for now
-                            // In a real full impl, we'd actually reorder the DOM or use layout animations
-                            // Here we simulate the "3D Stack" visual effect without rearranging DOM to keep navigation consistent
-                            const isTop = index === 0;
-                            const isBottom = index > 4;
-
-                            return (
-                                <GravityItem
-                                    key={item.id}
-                                    item={item}
-                                    isActive={pathname === item.href}
-                                    isTop={isTop}
-                                    isBottom={isBottom}
-                                    mouseX={mouseX}
-                                    mouseY={mouseY}
-                                    onClick={() => handleInteraction(item.id)}
-                                />
-                            );
-                        })}
+                                return (
+                                    <GravityItem
+                                        key={item.id}
+                                        item={item}
+                                        isActive={isActive}
+                                        isTop={isTop}
+                                        isBottom={isBottom}
+                                        mouseX={mouseX}
+                                        mouseY={mouseY}
+                                        isStable={isStable}
+                                        onClick={() => handleInteraction(item.id)}
+                                    />
+                                );
+                            })}
+                        </AnimatePresence>
                     </div>
 
                     {/* Footer Actions */}
                     <div className={styles.footer}>
+                        <button
+                            className={`${styles.modeToggle} ${isStable ? styles.activeMode : ''}`}
+                            onClick={toggleStableMode}
+                            title={isStable ? "Switch to Adaptive Chrono-Stack" : "Switch to Stable Navigation"}
+                        >
+                            {isStable ? <Pin size={18} /> : <PinOff size={18} />}
+                        </button>
+
+                        <div className={styles.footerDivider} />
+
                         <Link href="/analysis" className={styles.navItem} title="New Analysis">
                             <Plus size={20} />
                         </Link>
@@ -134,19 +170,15 @@ export function NeuralSidebar() {
                     </div>
                 </div>
             </div>
-
-            {/* SVG Filter for Gooey Effect (Amoeba Edge) if we wanted to push it further */}
-            {/* <svg style={{ position: 'absolute', width: 0, height: 0 }}> ... </svg> */}
         </motion.aside>
     );
 }
 
 // --- Sub-Component: Gravity Item ---
-function GravityItem({ item, isActive, isTop, isBottom, mouseX, mouseY, onClick }: any) {
+function GravityItem({ item, isActive, isTop, isBottom, mouseX, mouseY, onClick, isStable }: any) {
     const ref = useRef<HTMLAnchorElement>(null);
 
-    // Magnetic Pull Logic
-    // Calculate distance from mouse to center of this item
+    // Magnetic Pull Logic (More subtle now)
     const x = useTransform(mouseX, (val: number) => {
         if (!ref.current) return 0;
         const rect = ref.current.getBoundingClientRect();
@@ -155,8 +187,8 @@ function GravityItem({ item, isActive, isTop, isBottom, mouseX, mouseY, onClick 
         // @ts-ignore
         const dist = Math.sqrt(Math.pow(val - centerX, 2) + Math.pow(mouseY.get() - centerY, 2));
 
-        if (dist < 150) { // Gravity Radius
-            return (val - centerX) * 0.2; // Pull Strength
+        if (dist < 120) { // Reduced Gravity Radius
+            return (val - centerX) * 0.12; // Reduced Pull Strength
         }
         return 0;
     });
@@ -169,39 +201,47 @@ function GravityItem({ item, isActive, isTop, isBottom, mouseX, mouseY, onClick 
         // @ts-ignore
         const dist = Math.sqrt(Math.pow(mouseX.get() - centerX, 2) + Math.pow(val - centerY, 2));
 
-        if (dist < 150) {
-            return (val - centerY) * 0.2;
+        if (dist < 120) {
+            return (val - centerY) * 0.12;
         }
         return 0;
     });
 
-    const springConfig = { damping: 15, stiffness: 150, mass: 0.1 };
+    const springConfig = { damping: 20, stiffness: 200, mass: 0.1 }; // Smoother springs
     const springX = useSpring(x, springConfig);
     const springY = useSpring(y, springConfig);
 
     let stackClass = styles.stackMid;
-    if (isActive || isTop) stackClass = styles.stackTop;
-    else if (isBottom) stackClass = styles.stackBottom;
+    if (!isStable) {
+        if (isActive || isTop) stackClass = styles.stackTop;
+        else if (isBottom) stackClass = styles.stackBottom;
+    }
 
     return (
-        <motion.div style={{ x: springX, y: springY, zIndex: isActive ? 50 : 1 }}>
+        <motion.div
+            layout
+            initial={{ opacity: 0, scale: 0.8 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0, scale: 0.8 }}
+            transition={{ type: 'spring', damping: 25, stiffness: 300 }}
+            style={{ x: springX, y: springY, zIndex: isActive ? 50 : 1 }}
+        >
             <Link
                 ref={ref}
                 href={item.href}
                 className={`${styles.navItem} ${stackClass} ${isActive ? styles.active : ''}`}
                 onClick={onClick}
             >
-                <item.icon size={20} strokeWidth={1.5} />
+                <item.icon size={20} strokeWidth={isActive ? 2 : 1.5} />
                 <div className={styles.gravityRing} />
                 <span className={styles.label}>{item.label}</span>
 
-                {/* Ghost Thread Origin Point (Visual only for now) */}
                 {isActive && (
                     <motion.div
-                        initial={{ scale: 0 }}
-                        animate={{ scale: 1 }}
-                        className="absolute right-0 top-1/2 w-8 h-[1px] bg-gold-500/50"
-                        style={{ transform: 'translateX(100%)' }}
+                        layoutId="activeGlow"
+                        className={styles.activeGlow}
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
                     />
                 )}
             </Link>
