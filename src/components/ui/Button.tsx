@@ -1,16 +1,17 @@
 'use client';
 
-import { forwardRef, ButtonHTMLAttributes, ReactNode } from 'react';
+import { forwardRef, ReactNode } from 'react';
 import { motion, HTMLMotionProps } from 'framer-motion';
 import { Loader2 } from 'lucide-react';
 import styles from './Button.module.css';
 
-export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
+// We extend HTMLMotionProps to allow all motion props to be passed through
+export interface ButtonProps extends HTMLMotionProps<'button'> {
     variant?: 'primary' | 'secondary' | 'ghost' | 'outline' | 'danger';
     size?: 'sm' | 'md' | 'lg';
     isLoading?: boolean;
-    leftIcon?: React.ReactNode;
-    rightIcon?: React.ReactNode;
+    leftIcon?: ReactNode;
+    rightIcon?: ReactNode;
     fullWidth?: boolean;
 }
 
@@ -41,26 +42,23 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
             .filter(Boolean)
             .join(' ');
 
-        // Filter out props that conflict with framer-motion
-        const { onAnimationStart, onDragStart, onDragEnd, onDrag, ...safeProps } = props as any;
-
         return (
             <motion.button
-                ref={ref as any}
+                ref={ref}
                 className={buttonClasses}
                 disabled={disabled || isLoading}
                 whileHover={{ scale: 1.02 }}
                 whileTap={{ scale: 0.98 }}
-                {...safeProps}
+                {...props}
             >
                 {isLoading && (
-                    <span className={styles.spinner}>
+                    <motion.span className={styles.spinner}>
                         <Loader2 size={16} />
-                    </span>
+                    </motion.span>
                 )}
-                {leftIcon && !isLoading && <span className={styles.icon}>{leftIcon}</span>}
-                <span className={styles.label}>{children}</span>
-                {rightIcon && !isLoading && <span className={styles.icon}>{rightIcon}</span>}
+                {leftIcon && !isLoading && <motion.span className={styles.icon}>{leftIcon}</motion.span>}
+                <motion.span className={styles.label}>{children}</motion.span>
+                {rightIcon && !isLoading && <motion.span className={styles.icon}>{rightIcon}</motion.span>}
             </motion.button>
         );
     }

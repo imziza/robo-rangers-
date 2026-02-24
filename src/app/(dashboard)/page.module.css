@@ -1,0 +1,221 @@
+.container {
+    padding: var(--space-8);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-8);
+    max-width: 1600px;
+    margin: 0 auto;
+}
+
+.header {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+}
+
+.title {
+    font-family: var(--font-heading);
+    font-size: var(--text-4xl);
+    color: var(--text-primary);
+    letter-spacing: -0.02em;
+}
+
+.subtitle {
+    font-family: var(--font-ui);
+    font-size: var(--text-sm);
+    color: var(--gold-primary);
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+    gap: var(--space-6);
+}
+
+/* Intelligence Widgets */
+.widget {
+    height: 100%;
+}
+
+.pulseCard {
+    grid-column: span 8;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-6);
+}
+
+.statusCard {
+    grid-column: span 4;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+}
+
+.feedCard {
+    grid-column: span 12;
+}
+
+.sectionHeader {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: var(--space-4);
+}
+
+.sectionTitle {
+    font-family: var(--font-ui);
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+}
+
+/* Feed List */
+.feedList {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+}
+
+.feedItem {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+    padding: var(--space-4);
+    border-radius: var(--radius-md);
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid transparent;
+    transition: all 0.2s;
+    cursor: pointer;
+}
+
+.feedItem:hover {
+    background: rgba(255, 255, 255, 0.05);
+    border-color: var(--border-color);
+    transform: translateX(4px);
+}
+
+.feedIcon {
+    width: 32px;
+    height: 32px;
+    border-radius: var(--radius-sm);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--bg-darker);
+    color: var(--gold-primary);
+}
+
+.feedContent {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+}
+
+.feedTitle {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text-primary);
+}
+
+.feedMeta {
+    font-size: 11px;
+    color: var(--text-tertiary);
+}
+
+.feedTime {
+    font-size: 10px;
+    font-family: monospace;
+    color: var(--text-tertiary);
+}
+
+/* Integrity Monitor */
+.integrityGrid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-4);
+}
+
+.integrityMetric {
+    background: var(--bg-darker);
+    padding: var(--space-4);
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--border-color);
+}
+
+.metricLabel {
+    font-size: 10px;
+    color: var(--text-tertiary);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.metricValue {
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-top: 4px;
+}
+
+.metricSub {
+    font-size: 10px;
+    color: var(--status-stable);
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+/* Global Nodes (Mini Map Placeholder) */
+.miniMap {
+    width: 100%;
+    aspect-ratio: 16/9;
+    background: var(--bg-darker);
+    border-radius: var(--radius-xl);
+    border: 1px solid var(--border-color);
+    position: relative;
+    overflow: hidden;
+}
+
+.mapOverlay {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at 50% 50%, transparent 0%, rgba(0,0,0,0.4) 100%);
+    pointer-events: none;
+}
+
+.nodeMarker {
+    position: absolute;
+    width: 8px;
+    height: 8px;
+    background: var(--gold-primary);
+    border-radius: 50%;
+    box-shadow: 0 0 10px var(--gold-primary);
+}
+
+.nodeMarker::after {
+    content: '';
+    position: absolute;
+    inset: -4px;
+    border: 1px solid var(--gold-primary);
+    border-radius: 50%;
+    animation: ping 2s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+
+@keyframes ping {
+    75%, 100% {
+        transform: scale(2.5);
+        opacity: 0;
+    }
+}
+
+@media (max-width: 1024px) {
+    .pulseCard, .statusCard {
+        grid-column: span 12;
+    }
+}

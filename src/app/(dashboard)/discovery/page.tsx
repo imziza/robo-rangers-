@@ -1,9 +1,11 @@
 'use client';
 
 import { useState, useEffect, useRef } from 'react';
-import { Search, Compass, Shield, ArrowRight, X } from 'lucide-react';
+import { Search, Compass, Shield, ArrowRight, X, Database, Save, Check } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { SkeletonCard } from '@/components/ui/Skeleton';
+import { useToast } from '@/components/ui/Toast';
+import { createSupabaseBrowserClient } from '@/lib/supabase';
 import styles from './page.module.css';
 
 interface SimilarArtifact {
@@ -22,16 +24,25 @@ interface SimilarArtifact {
 }
 
 export default function DiscoveryPage() {
+    const { showToast } = useToast();
+    const supabase = createSupabaseBrowserClient();
+
     const [results, setResults] = useState<SimilarArtifact[]>([]);
     const [selectedArtifact, setSelectedArtifact] = useState<SimilarArtifact | null>(null);
     const [confidenceThreshold, setConfidenceThreshold] = useState(65);
     const [isLoading, setIsLoading] = useState(false);
+    const [isSaving, setIsSaving] = useState(false);
     const [searchQuery, setSearchQuery] = useState('Egyptian funerary masks');
     const [showModal, setShowModal] = useState(false);
+    const [savedIds, setSavedIds] = useState<Set<string>>(new Set());
+
     const resultsContainerRef = useRef<HTMLDivElement>(null);
 
     useEffect(() => {
         handleSearch();
+        // Load saved IDs from vault_catalog to show "Saved" state
+        const catalog = JSON.parse(localStorage.getItem('vault_catalog') || '[]');
+        setSavedIds(new Set(catalog.map((a: any) => a.id)));
     }, []);
 
     const handleSearch = async (e?: React.FormEvent) => {
@@ -63,8 +74,66 @@ export default function DiscoveryPage() {
             }
         } catch (err) {
             console.error('Search error:', err);
+            showToast('Failed to connect to global archives', 'error');
         } finally {
             setIsLoading(false);
+        }
+    };
+
+    const saveToVault = async (artifact: SimilarArtifact) => {
+        setIsSaving(true);
+        try {
+            const { data: { user } } = await supabase.auth.getUser();
+
+            // 1. Prepare artifact data for Supabase
+            const artifactData = {
+                title: artifact.title,
+                classification: artifact.objectType,
+                material: artifact.material,
+                era: artifact.era,
+                description: artifact.description,
+                status: 'stable',
+                confidence_score: artifact.matchScore,
+                user_id: user?.id,
+                is_reference: true // Mark as institutional reference
+            };
+
+            // 2. Persist to Supabase
+            const { data, error } = await supabase
+                .from('artifacts')
+                .insert([artifactData])
+                .select()
+                .single();
+
+            if (error) throw error;
+
+            // 3. Save primary image if exists
+            if (artifact.imageUrl) {
+                await supabase.from('artifact_images').insert([{
+                    artifact_id: data.id,
+                    image_url: artifact.imageUrl,
+                    is_primary: true
+                }]);
+            }
+
+            // 4. Update Local Storage for session parity
+            const localArtifact = {
+                ...artifactData,
+                id: data.id,
+                image_url: artifact.imageUrl,
+                created_at: new Date().toISOString()
+            };
+
+            const catalog = JSON.parse(localStorage.getItem('vault_catalog') || '[]');
+            localStorage.setItem('vault_catalog', JSON.stringify([localArtifact, ...catalog]));
+
+            setSavedIds(prev => new Set(prev).add(artifact.id));
+            showToast(`"${artifact.title}" synchronized to Vault`, 'success');
+        } catch (err: any) {
+            console.error('Save error:', err);
+            showToast('Failed to sync with Vault', 'error');
+        } finally {
+            setIsSaving(false);
         }
     };
 
@@ -129,6 +198,11 @@ export default function DiscoveryPage() {
                                     <span className={styles.matchBadge}>
                                         SCAN: {Math.round(artifact.matchScore * 100)}%
                                     </span>
+                                    {savedIds.has(artifact.id) && (
+                                        <div style={{ position: 'absolute', bottom: 10, left: 10, background: 'var(--status-stable)', color: 'white', padding: '4px', borderRadius: '50%' }}>
+                                            <Check size={12} />
+                                        </div>
+                                    )}
                                 </div>
 
                                 <div className={styles.resultContent}>
@@ -195,16 +269,6 @@ export default function DiscoveryPage() {
                                     <span className={styles.metaValue}>{(selectedArtifact.matchScore * 100).toFixed(2)}% MATCH</span>
                                 </div>
                             </div>
-                            <div className={styles.metaRow}>
-                                <div className={styles.metaItem}>
-                                    <span className={styles.metaLabel}>CLASSIFICATION</span>
-                                    <span className={styles.metaValue}>{selectedArtifact.objectType}</span>
-                                </div>
-                                <div className={styles.metaItem}>
-                                    <span className={styles.metaLabel}>CULTURE</span>
-                                    <span className={styles.metaValue}>{selectedArtifact.culture}</span>
-                                </div>
-                            </div>
                         </div>
 
                         {/* Analysis Tabs */}
@@ -213,18 +277,29 @@ export default function DiscoveryPage() {
                                 ▶ Spectral Data
                             </button>
                             <button className={styles.tab}>Material Deconstruction</button>
-                            <button className={styles.tab}>History Profile</button>
-                            <button className={styles.tab}>AI Core Notes</button>
                         </div>
 
-                        <Button
-                            variant="primary"
-                            fullWidth
-                            onClick={() => setShowModal(true)}
-                            rightIcon={<ArrowRight size={14} />}
-                        >
-                            Investigate Global Archive Record
-                        </Button>
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                            <Button
+                                variant="primary"
+                                fullWidth
+                                onClick={() => saveToVault(selectedArtifact)}
+                                isLoading={isSaving}
+                                disabled={savedIds.has(selectedArtifact.id)}
+                                leftIcon={savedIds.has(selectedArtifact.id) ? <Check size={16} /> : <Database size={16} />}
+                            >
+                                {savedIds.has(selectedArtifact.id) ? 'Saved to Vault' : 'Synchronize to Vault'}
+                            </Button>
+
+                            <Button
+                                variant="outline"
+                                fullWidth
+                                onClick={() => setShowModal(true)}
+                                rightIcon={<ArrowRight size={14} />}
+                            >
+                                Open Global Archive Record
+                            </Button>
+                        </div>
                     </aside>
                 )}
             </div>
